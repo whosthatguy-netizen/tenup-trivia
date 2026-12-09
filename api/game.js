@@ -81,11 +81,13 @@ async function getRankings(supabase, challenge) {
   if (!challenge?.id) return { total: 0, entries: [] };
   const { data, count, error } = await supabase
     .from("tenup_daily_attempts")
-    .select("score, completed_at", { count: "exact" })
+    .select("score, completed_at, elapsed_seconds", { count: "exact" })
     .eq("challenge_id", challenge.id)
     .eq("status", "completed")
     .order("score", { ascending: false })
+    .order("elapsed_seconds", { ascending: true, nullsFirst: false })
     .order("completed_at", { ascending: true })
+    .order("id", { ascending: true })
     .limit(10);
   if (error) throw error;
   return {
@@ -94,6 +96,7 @@ async function getRankings(supabase, challenge) {
       place: index + 1,
       score: entry.score,
       completedAt: entry.completed_at,
+      durationSeconds: entry.elapsed_seconds == null ? null : Number(entry.elapsed_seconds),
     })),
   };
 }

@@ -613,10 +613,17 @@ function renderPractice() {
   return `<section class="page" aria-labelledby="practice-title"><div class="page-intro"><div class="section-kicker">No streak pressure</div><h1 class="screen-title" id="practice-title">Replay Yesterday’s Challenge</h1><p>Play the previous day’s 10 questions, with the same facts and explanations. Practice won’t affect your daily streak.</p></div><div class="panel practice-actions"><button class="play-button" type="button" data-action="${game ? "continue-practice" : "start-practice"}" ${apiLoading ? "disabled" : ""}>${logoArrow()}<span>${game ? "Continue practice" : "Replay yesterday’s Ten"}</span></button><div class="practice-callout">A new replay becomes available at midnight Eastern time. If yesterday’s challenge is unavailable, check back tomorrow.</div>${game ? '<button class="action-button review-button" type="button" data-action="restart-practice">Restart yesterday’s Ten</button>' : ""}${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : ""}</div></section>`;
 }
 
+function formatRankingDuration(seconds) {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) return "—";
+  const tenths = Math.floor(seconds * 10);
+  const minutes = Math.floor(tenths / 600);
+  return `${minutes}:${String(Math.floor(tenths / 10) % 60).padStart(2, "0")}.${tenths % 10}`;
+}
+
 function renderRankings() {
   const entries = leaderboardData.entries || [];
-  const rows = entries.length ? `<ol class="ranking-list">${entries.map((entry) => `<li><span class="ranking-place">${entry.place}</span><span class="ranking-player">Daily player</span><strong>${entry.score}/10</strong><span class="ranking-time">${entry.completedAt ? new Date(entry.completedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "—"}</span></li>`).join("")}</ol>` : `<p class="empty-state">No completed scores are recorded for today yet. Be the first to play.</p>`;
-  return `<section class="page" aria-labelledby="rankings-title"><div class="page-intro"><div class="section-kicker">Server-verified scores</div><h1 class="screen-title" id="rankings-title">Rankings</h1><p>Today’s top verified scores, ordered by score and then finish time.</p></div><div class="panel rankings-card"><div class="rankings-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></div><h2>Today’s daily leaderboard</h2><p>${leaderboardData.total || 0} completed ${leaderboardData.total === 1 ? "score" : "scores"} recorded</p>${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : rows}</div></section>`;
+  const rows = entries.length ? `<ol class="ranking-list">${entries.map((entry) => `<li><span class="ranking-place">${entry.place}</span><span class="ranking-player">Daily player</span><strong>${entry.score}/10</strong><span class="ranking-time">${formatRankingDuration(entry.durationSeconds)}</span></li>`).join("")}</ol>` : `<p class="empty-state">No completed scores are recorded for today yet. Be the first to play.</p>`;
+  return `<section class="page" aria-labelledby="rankings-title"><div class="page-intro"><div class="section-kicker">Server-verified scores</div><h1 class="screen-title" id="rankings-title">Rankings</h1><p>Highest score ranks first. Tied scores are ordered by fastest completion time (minutes:seconds).</p></div><div class="panel rankings-card"><div class="rankings-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></div><h2>Today’s daily leaderboard</h2><p>${leaderboardData.total || 0} completed ${leaderboardData.total === 1 ? "score" : "scores"} recorded</p>${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : rows}</div></section>`;
 }
 
 function render(attemptId) {
