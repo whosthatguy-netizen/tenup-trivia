@@ -430,7 +430,7 @@ function renderGame() {
     else if (locked) stateClass = "is-muted";
     return `<button class="answer-button ${stateClass}" type="button" data-action="answer" data-answer="${choiceIndex}" ${locked || answerPending ? "disabled" : ""} aria-pressed="${selected === optionIndex}"><span class="answer-letter">${String.fromCharCode(65 + choiceIndex)}</span><span>${escapeHtml(question.options[optionIndex])}</span></button>`;
   }).join("");
-  const feedback = locked ? `<div class="feedback" role="status"><div class="feedback-head ${selected === question.answer ? "is-correct" : "is-wrong"}">${selected === question.answer ? "Correct. Nice one." : `Not quite. The answer is ${escapeHtml(question.options[question.answer])}.`}</div><p>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)}</p></div><button class="next-button" type="button" data-action="next-question">${isLast ? "See your results" : "Next question"} <span aria-hidden="true">→</span></button>` : "";
+  const feedback = locked ? `<div class="feedback" role="status"><div class="feedback-head ${selected === question.answer ? "is-correct" : "is-wrong"}">${selected === question.answer ? "Correct. Nice one." : `Not quite. The answer is ${escapeHtml(question.options[question.answer])}.`}</div><p>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)} · <a href="/contact?kind=correction&amp;question=${encodeURIComponent(question.id)}" target="_blank" rel="noopener">Report a question</a></p></div><button class="next-button" type="button" data-action="next-question">${isLast ? "See your results" : "Next question"} <span aria-hidden="true">→</span></button>` : "";
   const modeLabel = game.mode === "daily" ? "TODAY’S DAILY TEN" : "PRACTICE ROUND";
   return `<section class="page game-page" aria-labelledby="question-title">
     <div class="game-topline"><span>Question ${index + 1} of ${questions.length} <span class="screen-reader-only">· ${modeLabel}</span></span><span class="score-label">Score ${currentScore}/${questions.length}</span></div>
@@ -486,7 +486,7 @@ function renderReview(attempt, questions) {
     const category = categoryById(question.category);
     const selected = attempt.answers?.[index];
     const correct = selected === question.answer;
-    return `<article class="review-item"><div class="review-item-top">${iconMarkup(category)}<span>${category.name}</span><span class="review-result ${correct ? "is-correct" : "is-wrong"}">${correct ? "Correct" : "Missed"}</span></div><h3>${escapeHtml(question.question)}</h3><p>Your answer: ${escapeHtml(question.options[selected] ?? "No answer recorded")} · Correct answer: ${escapeHtml(question.options[question.answer])}<br>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)}</p></article>`;
+    return `<article class="review-item"><div class="review-item-top">${iconMarkup(category)}<span>${category.name}</span><span class="review-result ${correct ? "is-correct" : "is-wrong"}">${correct ? "Correct" : "Missed"}</span></div><h3>${escapeHtml(question.question)}</h3><p>Your answer: ${escapeHtml(question.options[selected] ?? "No answer recorded")} · Correct answer: ${escapeHtml(question.options[question.answer])}<br>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)} · <a href="/contact?kind=correction&amp;question=${encodeURIComponent(question.id)}" target="_blank" rel="noopener">Report a question</a></p></article>`;
   }).join("")}</div>`;
 }
 
