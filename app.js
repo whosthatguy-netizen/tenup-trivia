@@ -159,14 +159,19 @@ async function apiRequest(url, options = {}) {
     headers["Content-Type"] = "application/json";
     request.body = JSON.stringify(options.body);
   }
-  const response = await fetch(url, request);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  let response;
+  try { response = await fetch(url, {...request, signal: controller.signal}); }
+  catch (error) { if (error.name === "AbortError") throw new Error("Connection timed out. Reconnect to recover your progress."); throw error; }
+  finally { clearTimeout(timeout); }
   let payload;
   try { payload = await response.json(); } catch { payload = {}; }
   if (!response.ok) throw new Error(payload.error || "TenUp couldn’t complete that request.");
   return payload;
 }
 
-function normalizeQuestion(raw, answerRecord = null) {
+function normalizeQuestion(raw, answerRecord = null, scope = "") {
   const options = Array.isArray(raw.options) ? raw.options.map(String) : [];
   const record = answerRecord || raw;
   const correctIndex = Number.isInteger(record.correctIndex)
@@ -178,21 +183,22 @@ function normalizeQuestion(raw, answerRecord = null) {
     difficulty: String(raw.difficulty || "").charAt(0).toUpperCase() + String(raw.difficulty || "").slice(1),
     question: raw.question || raw.prompt || "",
     options,
-    answer: Number.isInteger(correctIndex) && correctIndex >= 0 ? correctIndex : null,
+    answer: Number.isInteger(correctIndex) && correctIndex >= 0 && correctIndex < options.length ? correctIndex : null,
     answerIndex: Number.isInteger(record.answerIndex) ? record.answerIndex : null,
     fact: record.explanation || raw.explanation || "",
     sourceUrl: record.sourceUrl || raw.sourceUrl || "",
     isCorrect: typeof record.isCorrect === "boolean" ? record.isCorrect : null,
   };
-  QUESTION_BY_ID.set(question.id, question);
+  question.cacheKey = scope ? `${scope}:${question.id}` : question.id;
+  QUESTION_BY_ID.set(question.cacheKey, question);
   return question;
 }
 
 function gameFromDaily(challenge, dailyState) {
-  if (!challenge?.questions?.length || !dailyState?.id) return null;
+  if (challenge?.questions?.length !== 10 || !dailyState?.id) return null;
   const answerById = new Map((dailyState.answers || []).map((answer) => [answer.questionId, answer]));
-  const questions = challenge.questions.map((question) => normalizeQuestion(question, answerById.get(question.id)));
-  const questionIds = questions.map((question) => question.id);
+  const questions = challenge.questions.map((question) => normalizeQuestion(question, answerById.get(question.id), `daily:${dailyState.id}`));
+  const questionIds = questions.map((question) => question.cacheKey);
   const answers = questions.map((question) => answerById.get(question.id)?.answerIndex ?? null);
   const next = findNextQuestion(answers);
   return {
@@ -210,9 +216,9 @@ function gameFromDaily(challenge, dailyState) {
 }
 
 function gameFromPractice(practiceState) {
-  if (!practiceState?.id || !Array.isArray(practiceState.questions)) return null;
-  const questions = practiceState.questions.map((question) => normalizeQuestion(question));
-  const questionIds = questions.map((question) => question.id);
+  if (!practiceState?.id || practiceState.questions?.length !== 10) return null;
+  const questions = practiceState.questions.map((question) => normalizeQuestion(question, null, `practice:${practiceState.id}`));
+  const questionIds = questions.map((question) => question.cacheKey);
   const answers = questions.map((question) => Number.isInteger(question.answerIndex) ? question.answerIndex : null);
   const next = findNextQuestion(answers);
   return {
@@ -266,9 +272,9 @@ function attemptFromResult(result, mode, challengeId = null) {
   const answerById = new Map((result.answers || []).map((answer) => [answer.questionId, answer]));
   const questions = (result.questions || []).map((raw) => {
     const answer = mode === "daily" ? answerById.get(raw.id) : raw;
-    return normalizeQuestion(raw, answer);
+    return normalizeQuestion(raw, answer, `${mode}:${result.id}`);
   });
-  const questionIds = questions.map((question) => question.id);
+  const questionIds = questions.map((question) => question.cacheKey);
   const answers = questions.map((question) => {
     const answer = mode === "daily" ? answerById.get(question.id) : question;
     return Number.isInteger(answer?.answerIndex) ? answer.answerIndex : null;
@@ -292,12 +298,15 @@ async function openResult(mode, resultId, suppliedResult = null, challengeId = n
   try {
     const payload = suppliedResult ? { result: suppliedResult } : await apiRequest(`/api/game?mode=${encodeURIComponent(mode)}&resultId=${encodeURIComponent(resultId)}`);
     const attempt = attemptFromResult(payload.result, mode, challengeId);
+    if (attempt.questionIds.length !== 10 || attempt.answers.some(answer => !Number.isInteger(answer) || answer < 0 || answer > 3) || attempt.score < 0 || attempt.score > 10 || scoreAnswers(attempt.questionIds, attempt.answers) !== attempt.score) throw new Error("Results could not be verified. Reconnect to retrieve your saved score.");
     state.lastResult = attempt;
     state.attempts = [...state.attempts.filter((item) => item.id !== attempt.id), attempt].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0)).slice(-500);
     if (mode === "practice") state.activeGames.practice = null;
     if (mode === "daily" && state.activeGames.daily?.id === attempt.id) state.activeGames.daily.status = "completed";
     currentRoute = "results";
+    reviewOpen = false;
     apiError = "";
+    gameMessage = "";
     render(attempt.id);
   } catch (error) {
     apiError = error.message;
@@ -308,7 +317,7 @@ async function openResult(mode, resultId, suppliedResult = null, challengeId = n
 
 async function startGame(mode, restart = false) {
   const existing = activeGameFor(mode);
-  if (answerPending) return;
+  if (apiLoading || answerPending) return;
   if (existing && !restart) {
     if (existing.status === "completed") return openResult(mode, existing.id, null, existing.challengeId);
     activeMode = mode;
@@ -349,8 +358,10 @@ async function startGame(mode, restart = false) {
 }
 
 async function completeGame(game, result = null) {
-  if (!game || completedCount(game.answers) !== game.questionIds.length) return;
-  await openResult(game.mode, game.id, result, game.challengeId);
+  if (answerPending || !game || completedCount(game.answers) !== game.questionIds.length) return;
+  answerPending = true;
+  try { await openResult(game.mode, game.id, result, game.challengeId); }
+  finally { answerPending = false; render(); }
 }
 
 function currentAttempt() {
@@ -749,7 +760,7 @@ function toggleSound() {
 
 async function handleAnswer(choice) {
   const game = currentRoute === "game" ? activeGameFor(activeMode) : null;
-  if (answerPending || !game || !Number.isInteger(choice) || choice < 0 || choice > 3 || game.answers[game.index] !== null) return;
+  if (apiLoading || answerPending || !game || !Number.isInteger(choice) || choice < 0 || choice > 3 || game.answers[game.index] !== null) return;
   const question = QUESTION_BY_ID.get(game.questionIds[game.index]);
   if (!question) return;
   const choiceIndex = game.optionOrders?.[game.index]?.[choice] ?? choice;
@@ -785,7 +796,7 @@ async function handleAnswer(choice) {
 function handleClick(event) {
   const target = event.target.closest("[data-action], [data-route]");
   if (!target) return;
-  if (answerPending && target.dataset.action !== "toggle-sound") return;
+  if ((answerPending || apiLoading) && target.dataset.action !== "toggle-sound") return;
   if (target.dataset.route) {
     currentRoute = target.dataset.route;
     reviewOpen = false;
@@ -840,6 +851,7 @@ function initialise() {
 }
 
 function loadSnapshot() {
+  const resumeMode = currentRoute === "game" ? activeMode : null;
   apiLoading = true;
   apiError = "";
   gameMessage = "";
@@ -852,7 +864,11 @@ function loadSnapshot() {
       apiLoading = false;
       apiError = "";
       const url = new URL(window.location.href);
-      if (!url.searchParams.has("challenge") && state.activeGames.daily?.status === "completed") {
+      if (resumeMode === "practice" && state.activeGames.practice) {
+        activeMode = "practice"; currentRoute = "game";
+      } else if (resumeMode === "daily" && state.activeGames.daily?.status !== "completed" && state.activeGames.daily) {
+        activeMode = "daily"; currentRoute = "game";
+      } else if (!url.searchParams.has("challenge") && state.activeGames.daily?.status === "completed") {
         activeMode = "daily";
         await openResult("daily", state.activeGames.daily.id, null, state.activeGames.daily.challengeId);
       } else if (!url.searchParams.has("challenge") && state.activeGames.daily) {
