@@ -1,21 +1,57 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="TenUp is a daily trivia challenge: ten questions, ten categories."><title>TenUp — Think you can get 10/10?</title><style>
-:root{color-scheme:dark;--bg:#24104f;--gold:#ffd447;--panel:#392269}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#5125a4,var(--bg) 65%);color:white;font:16px system-ui,sans-serif;min-height:100vh}main{max-width:640px;margin:auto;padding:24px 20px 40px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}.logo{font-size:34px;font-weight:950;font-style:italic;letter-spacing:-2px}.gold{color:var(--gold)}button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:16px;font-weight:750}button:focus-visible{outline:3px solid white;outline-offset:4px}.primary{background:var(--gold);color:#24104f;width:100%;font-size:20px;box-shadow:0 5px 0 #bc8814}.secondary{background:var(--panel);color:white;border:1px solid #8b72bd}button:disabled{cursor:default}.hero{text-align:center}.eyebrow{font-size:12px;letter-spacing:2px;color:#d5c5f6;font-weight:700}h1{font-size:clamp(32px,7vw,48px);line-height:1.08;margin:20px 0}.big{display:block;font-size:clamp(80px,20vw,124px);letter-spacing:-7px;font-style:italic;color:var(--gold)}p{line-height:1.55;color:#ded4f9}.small{font-size:13px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:24px 0}.tile{border-radius:14px;min-height:76px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:11px;text-align:center;font-weight:700}.tile b{font-size:25px}.panel{background:#392269;border:1px solid #604991;border-radius:18px;padding:18px;margin:20px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.stats strong{display:block;color:var(--gold);font-size:25px}.stats span{font-size:12px;color:#ded4f9}.progress{display:flex;gap:5px;margin:18px 0}.progress i{flex:1;height:9px;background:#634c92;border-radius:6px}.progress .good{background:#22c55e}.progress .bad{background:#ef4444}.progress .current{background:var(--gold)}.answers{display:grid;gap:12px;margin:24px 0}.answer{text-align:left;background:#392269;color:white;border:2px solid #7055a5;min-height:62px}.answer.good{background:#14532d;border-color:#4ade80}.answer.bad{background:#7f1d1d;border-color:#f87171}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.score{font-size:86px;color:var(--gold);font-weight:900;text-align:center;margin:10px}.hidden{display:none}footer{text-align:center;color:#c7b5f9;font-size:12px;margin-top:24px}h2{line-height:1.3;font-size:clamp(24px,5vw,34px)}@media(prefers-reduced-motion:no-preference){button{transition:transform .15s}button:active:not(:disabled){transform:translateY(2px)}}
-</style></head><body><main><header><div class="logo">Ten<span class="gold">Up↗</span></div><button class="secondary" id="home">Home</button></header><section id="screen" aria-live="polite"></section><footer>TenUp · Prototype edition · Sample questions and local scores only</footer></main><script>
-const qs=[
-["Geography","🌎","#2563eb","Which country is home to the city of Kyoto?",["China","Japan","South Korea","Vietnam"],1,"Kyoto was Japan’s imperial capital for over a thousand years."],
-["Movies & TV","🎬","#9333ea","What is the name of the coffee shop in Friends?",["Central Perk","Monk’s Café","The Coffee Bean","Luke’s Diner"],0,"Central Perk is the fictional coffeehouse where the friends often meet."],
-["Food & Drink","🍔","#b45309","What is the main ingredient in traditional hummus?",["Lentils","Potatoes","Chickpeas","Peas"],2,"Hummus is traditionally made with chickpeas and tahini."],
-["Sports","🏆","#c45a14","How many players per team are on the court during standard basketball play?",["4","6","7","5"],3,"Standard basketball is played with five players on each team on the court."],
-["Music","🎵","#be185d","Which band released Bohemian Rhapsody in 1975?",["Queen","Pink Floyd","The Beatles","Fleetwood Mac"],0,"Queen released the song on A Night at the Opera."],
-["History","🏛️","#0e7490","In which year did the Titanic sink?",["1905","1912","1918","1922"],1,"The Titanic sank on April 15, 1912."],
-["Science & Nature","🔬","#047857","Which planet has the shortest rotation period?",["Mars","Earth","Jupiter","Neptune"],2,"Jupiter rotates in roughly ten hours."],
-["Pop Culture","⭐","#7c3aed","Which Pokémon is number 001 in the original Pokédex?",["Pikachu","Charmander","Squirtle","Bulbasaur"],3,"Bulbasaur is the first entry in the National Pokédex."],
-["General Knowledge","💡","#1d4ed8","How many keys does a standard full-size piano have?",["76","88","92","96"],1,"A standard modern piano has 52 white and 36 black keys."],
-["Wildcard","🎲","#be123c","Which letter does not appear in the name of any US state?",["X","Z","Q","J"],2,"Q is the only letter absent from all 50 state names."]];
-const screen=document.querySelector('#screen');let answers=[],idx=0;let saved=[];try{saved=JSON.parse(localStorage.getItem('tenup-demo')||'[]');if(!Array.isArray(saved)||saved.length>10||saved.some(x=>!Number.isInteger(x)||x<0||x>3))saved=[]}catch{}let history=[];try{history=JSON.parse(localStorage.getItem('tenup-history')||'[]');if(!Array.isArray(history))history=[]}catch{}const score=()=>answers.filter((a,i)=>a===qs[i][5]).length;const save=()=>{try{localStorage.setItem('tenup-demo',JSON.stringify(answers));localStorage.setItem('tenup-history',JSON.stringify(history))}catch{}};
-function home(){screen.innerHTML='<div class="hero"><div class="eyebrow">YOUR DAILY TRIVIA CHALLENGE</div><h1>Think you can get<span class="big">10/10?</span></h1><p>10 questions. 10 categories. Every day.</p><button class="primary" id="start">'+(saved.length===10?'View your results':saved.length?'Continue the challenge':'▶ Play the sample Ten')+'</button><p class="small">Free to play · No sign-up · 3 minutes</p></div><div class="grid">'+qs.map(q=>'<div class="tile" style="background:'+q[2]+'"><b>'+q[1]+'</b>'+q[0]+'</div>').join('')+'</div><div class="panel stats"><div><strong>'+history.length+'</strong><span>Games played</span></div><div><strong>'+(history.length?Math.max(...history):'–')+'</strong><span>Best score</span></div><div><strong>'+(history.length?history[history.length-1]:'–')+'</strong><span>Last score</span></div></div><p class="small">Try our sample challenge. Fresh scheduled challenges and competitive rankings are not live yet.</p>';document.querySelector('#start').onclick=()=>{answers=[...saved];idx=answers.length;idx===10?results():question()}}
-function progress(){return '<div class="progress" aria-label="Question progress">'+qs.map((q,i)=>'<i class="'+(i<answers.length?(answers[i]===q[5]?'good':'bad'):i===idx?'current':'')+'"></i>').join('')+'</div>'}
-function question(){const q=qs[idx],locked=answers.length>idx;screen.innerHTML='<div class="row"><strong>Question '+(idx+1)+' of 10</strong><span>Score '+score()+'/10</span></div>'+progress()+'<div class="panel"><div class="eyebrow">'+q[1]+' '+q[0]+'</div><h2>'+q[3]+'</h2></div><div class="answers">'+q[4].map((a,i)=>'<button class="answer '+(locked?(i===q[5]?'good':i===answers[idx]?'bad':''):'')+'" data-answer="'+i+'" '+(locked?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+a+'</button>').join('')+'</div>'+(locked?'<div class="panel"><strong>'+(answers[idx]===q[5]?'✓ Correct!':'✕ Correct answer: '+q[4][q[5]])+'</strong><p>'+q[6]+'</p></div><button id="next" class="primary">'+(idx===9?'See results':'Next question →')+'</button>':'');screen.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if(answers.length>idx)return;answers.push(Number(b.dataset.answer));saved=[...answers];if(answers.length===10)history.push(score());save();question()});const next=document.querySelector('#next');if(next)next.onclick=()=>{idx++;idx===10?results():question()}}
-function results(){screen.innerHTML='<div class="hero"><div class="eyebrow">SAMPLE CHALLENGE COMPLETE</div><h2>'+(score()===10?'Perfect Ten!':score()>=7?'Impressive!':'Well played!')+'</h2><div class="score">'+score()+'/10</div>'+progress()+'<button id="share" class="primary">Share results</button><p id="status" role="status"></p><button id="again" class="secondary">Play again</button></div><div class="panel"><h3>Review your answers</h3>'+qs.map((q,i)=>'<p>'+(answers[i]===q[5]?'✓':'✕')+' <strong>'+q[0]+'</strong><br>'+q[3]+'<br>Answer: '+q[4][q[5]]+'</p>').join('')+'</div>';document.querySelector('#share').onclick=async()=>{const text='TenUp sample challenge\n'+score()+'/10\n'+answers.map((a,i)=>a===qs[i][5]?'🟩':'🟥').join('')+'\n'+location.href;try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text);document.querySelector('#status').textContent='Results shared or copied.'}catch{document.querySelector('#status').textContent='Sharing unavailable or cancelled.'}};document.querySelector('#again').onclick=()=>{answers=[];saved=[];idx=0;save();question()}}
-document.querySelector('#home').onclick=home;home();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#24104f" />
+    <meta name="description" content="Ten questions. Ten categories. Every day. Play TenUp's free sample trivia challenge." />
+    <meta property="og:title" content="TenUp — Think you can get 10/10?" />
+    <meta property="og:description" content="Ten questions. Ten categories. Every day. Think you can get 10/10?" />
+    <meta property="og:type" content="website" />
+    <title>TenUp — Think you can get 10/10?</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="topbar">
+        <a class="brand" href="#home" data-route="home" aria-label="TenUp home">
+          <span class="brand-word">Ten<span>Up</span></span>
+          <svg class="brand-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17 17 5M7 5h10v10" /></svg>
+        </a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <button type="button" data-route="home" aria-current="page">Home</button>
+          <button type="button" data-route="practice">Practice</button>
+          <button type="button" data-route="rankings">Rankings</button>
+          <button type="button" data-route="stats">My Stats</button>
+        </nav>
+        <div class="topbar-actions">
+          <span class="daily-mark"><span class="live-dot"></span> THE DAILY TEN</span>
+          <button class="sound-toggle" type="button" data-action="toggle-sound" aria-label="Turn sound on" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <span>Sound off</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" tabindex="-1">
+        <div id="app" aria-live="polite" aria-atomic="false"></div>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button type="button" data-route="home" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Home</span>
+        </button>
+        <button type="button" data-route="practice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5Z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h5"/></svg><span>Practice</span>
+        </button>
+        <button type="button" data-route="rankings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg><span>Rankings</span>
+        </button>
+        <button type="button" data-route="stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-6"/></svg><span>My Stats</span>
+        </button>
+      </nav>
+    </div>
+  </body>
+</html>
