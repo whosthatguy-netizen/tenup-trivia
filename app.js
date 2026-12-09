@@ -431,7 +431,7 @@ function renderGame() {
       <h1 class="question-title" id="question-title">${escapeHtml(question.question)}</h1>
     </article>
     <div class="answers" role="group" aria-label="Answer choices">${choices}</div>
-    ${answerPending ? '<p class="result-status" role="status">Checking your answer…</p>' : gameMessage ? `<p class="result-status" role="alert">${escapeHtml(gameMessage)}</p>` : ""}
+    ${answerPending ? '<p class="result-status" role="status">Checking your answer…</p>' : gameMessage ? `<p class="result-status" role="alert">${escapeHtml(gameMessage)}</p><button class="action-button" type="button" data-action="retry-connection">Reconnect and resume</button>` : ""}
     ${feedback}
   </section>`;
 }
@@ -520,7 +520,7 @@ function renderResults(attempt = currentAttempt()) {
       <div class="score-ring" style="--score-angle:${attempt.score * 36}deg" role="img" aria-label="Final score ${attempt.score} out of 10"><div class="score-number">${attempt.score}<span>OUT OF 10</span></div></div>
       <div class="result-tiles" aria-label="${attempt.score} correct answers out of 10">${resultTilesMarkup}</div>
       <div class="result-stats"><div class="result-stat"><strong>${timeLabel}</strong><span>Time</span></div><div class="result-stat"><strong>${best}/10</strong><span>Personal best</span></div><div class="result-stat"><strong>${dailyStreakLabel}</strong><span>Daily streak</span></div></div>
-      <div class="result-actions"><button class="action-button primary-action" type="button" data-action="share-results">Share results</button><button class="action-button" type="button" data-action="challenge-friend">Challenge a friend</button><button class="action-button" type="button" data-action="download-card">Save result card</button><button class="action-button" type="button" data-action="play-again">Play again</button></div>
+      <div class="result-actions"><button class="action-button primary-action" type="button" data-action="copy-results">Copy Results</button><button class="action-button" type="button" data-action="share-results">Share Results</button>${attempt.mode === "daily" && attempt.challengeId ? '<button class="action-button" type="button" data-action="challenge-friend">Challenge a Friend</button>' : ""}</div>
       <p class="result-status" id="share-status" role="status" aria-live="polite"></p>
     </div>
     ${categoryBreakdown}
@@ -661,8 +661,8 @@ function displayStatus(message) {
 }
 
 function sharePayload(attempt, challenge = false) {
-  const squares = attempt.questionIds && attempt.answers ? attempt.questionIds.map((id, index) => attempt.answers[index] === QUESTION_BY_ID.get(id).answer ? "🟩" : "🟥") : [];
-  const rows = `${squares.slice(0, 5).join("")}${squares.length > 5 ? ` ${squares.slice(5).join("")}` : ""}`;
+  const squares = attempt.questionIds && attempt.answers ? attempt.questionIds.map((id, index) => Number.isInteger(attempt.answers[index]) && attempt.answers[index] === QUESTION_BY_ID.get(id)?.answer ? "🟩" : "🟥") : [];
+  const rows = `${squares.slice(0, 5).join("")}${squares.length > 5 ? `\n${squares.slice(5).join("")}` : ""}`;
   const heading = attempt.mode === "daily" ? `TenUp · ${formatChallengeDate(attempt.date)}` : "TenUp · Practice";
   const prompt = challenge ? "Think you can beat me?" : "Think you can get 10/10?";
   const linkUrl = new URL(window.location.pathname, window.location.origin);
@@ -670,115 +670,66 @@ function sharePayload(attempt, challenge = false) {
   return `${heading}\n\n${attempt.score}/10\n\n${rows}\n\n${prompt}\n${linkUrl.toString()}`;
 }
 
-async function shareResult(challenge = false) {
+async function copyText(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.append(field);
+  const previous = document.activeElement;
+  try {
+    field.select();
+    field.setSelectionRange(0, text.length);
+    if (document.execCommand("copy")) return true;
+  } catch {} finally {
+    field.remove();
+    previous?.focus?.();
+  }
+  return false;
+}
+
+async function copyResult(challenge = false) {
   const attempt = currentAttempt();
   if (!attempt) return;
   const text = sharePayload(attempt, challenge);
-  try {
-    if (navigator.share) {
-      const shareUrl = new URL(window.location.pathname, window.location.origin);
-      if (challenge && attempt.mode === "daily" && attempt.challengeId) shareUrl.searchParams.set("challenge", attempt.challengeId);
-      await navigator.share({ title: "TenUp results", text, url: shareUrl.toString() });
-      displayStatus(challenge ? "Challenge shared." : "Results shared.");
-      return;
-    }
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      displayStatus(challenge ? "Challenge copied. Send it to a friend." : "Results copied. Paste them anywhere.");
-      return;
-    }
-    displayStatus("Sharing isn’t available in this browser. Try the Save result card button.");
-  } catch (error) {
-    if (error?.name === "AbortError") return;
-    try {
-      await navigator.clipboard.writeText(text);
-      displayStatus("Sharing closed. Results copied instead.");
-    } catch {
-      displayStatus("Sharing isn’t available in this browser. Try the Save result card button.");
-    }
+  if (await copyText(text)) {
+    displayStatus(challenge ? "Challenge copied. Send it to a friend." : "Results copied!");
+    return;
   }
+  const status = document.querySelector("#share-status");
+  if (!status) return;
+  status.textContent = "Select and copy your results below.";
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.readOnly = true;
+  field.setAttribute("aria-label", "Results to copy");
+  field.style.width = "100%";
+  field.rows = 7;
+  status.append(field);
+  field.focus();
+  field.select();
 }
 
-function downloadResultCard(attempt) {
-  if (!attempt?.questionIds || !attempt?.answers) {
-    displayStatus("There’s no answer card available for this earlier result.");
-    return;
-  }
-  const canvas = document.createElement("canvas");
-  canvas.width = 1200;
-  canvas.height = 630;
-  const context = canvas.getContext("2d");
-  if (!context) {
-    displayStatus("Image export isn’t available in this browser.");
-    return;
-  }
-  const background = context.createLinearGradient(0, 0, 1200, 630);
-  background.addColorStop(0, "#311861");
-  background.addColorStop(1, "#24104F");
-  context.fillStyle = background;
-  context.fillRect(0, 0, 1200, 630);
-  const glow = context.createRadialGradient(600, 40, 10, 600, 40, 580);
-  glow.addColorStop(0, "rgba(124,58,237,.42)");
-  glow.addColorStop(1, "rgba(124,58,237,0)");
-  context.fillStyle = glow;
-  context.fillRect(0, 0, 1200, 440);
-  context.textBaseline = "middle";
-  context.textAlign = "left";
-  context.fillStyle = "#ffffff";
-  context.font = "800 46px Trebuchet MS, Arial, sans-serif";
-  context.fillText("Ten", 68, 71);
-  context.fillStyle = "#FFD447";
-  context.fillText("Up", 160, 71);
-  context.strokeStyle = "#FFD447";
-  context.lineWidth = 7;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  context.beginPath();
-  context.moveTo(221, 79); context.lineTo(250, 48); context.lineTo(250, 66); context.moveTo(250, 48); context.lineTo(232, 48); context.stroke();
-  context.fillStyle = "#D5C8EF";
-  context.font = "700 19px Trebuchet MS, Arial, sans-serif";
-  context.fillText(attempt.mode === "daily" ? `DAILY TEN · ${formatChallengeDate(attempt.date).toUpperCase()}` : "PRACTICE ROUND", 70, 130);
-  context.fillStyle = "#FFD447";
-  context.font = "900 132px Trebuchet MS, Arial, sans-serif";
-  context.fillText(`${attempt.score}/10`, 65, 288);
-  context.fillStyle = "#ffffff";
-  context.font = "700 29px Trebuchet MS, Arial, sans-serif";
-  context.fillText(attempt.score === 10 ? "A perfect Ten." : "Think you can beat me?", 70, 366);
-  const startX = 70;
-  const startY = 430;
-  const size = 70;
-  const gap = 23;
-  attempt.questionIds.forEach((id, index) => {
-    const correct = attempt.answers[index] === QUESTION_BY_ID.get(id).answer;
-    const x = startX + index * (size + gap);
-    context.fillStyle = correct ? "#167854" : "#8B3B51";
-    context.beginPath();
-    context.roundRect(x, startY, size, size, 16);
-    context.fill();
-    context.fillStyle = correct ? "#D9FFED" : "#FFE8EB";
-    context.font = "800 38px Trebuchet MS, Arial, sans-serif";
-    context.textAlign = "center";
-    context.fillText(correct ? "✓" : "×", x + size / 2, startY + size / 2 + 2);
-  });
-  context.textAlign = "right";
-  context.fillStyle = "#C8B9EB";
-  context.font = "700 18px Trebuchet MS, Arial, sans-serif";
-  context.fillText("10 questions. 10 categories. Every day.", 1130, 568);
-  canvas.toBlob((blob) => {
-    if (!blob) {
-      displayStatus("Couldn’t create the result image. Please try again.");
+async function shareResult(challenge = false) {
+  const attempt = currentAttempt();
+  if (!attempt) return;
+  if (navigator.share) {
+    try {
+      await navigator.share({title: "TenUp results", text: sharePayload(attempt, challenge)});
+      displayStatus(challenge ? "Challenge shared." : "Results shared.");
       return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
     }
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `tenup-${attempt.mode === "daily" ? "001" : "practice"}-${attempt.score}-out-of-10.png`;
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
-    displayStatus("Your TenUp result card is ready.");
-  }, "image/png");
+  }
+  await copyResult(challenge);
 }
 
 function toggleSound() {
@@ -811,9 +762,11 @@ async function handleAnswer(choice) {
       body: { action: "answer", mode: game.mode, sessionId: game.id, questionId: question.id, choiceIndex },
     });
     const answer = payload.answer;
+    if (!answer || !Number.isInteger(answer.answerIndex) || answer.answerIndex < 0 || answer.answerIndex > 3) throw new Error("Answer could not be confirmed. Reconnect to recover your progress.");
     const correctIndex = Number.isInteger(answer.correctIndex)
       ? answer.correctIndex
       : question.options.indexOf(answer.correctAnswer);
+    if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) throw new Error("Answer feedback unavailable. Reconnect to recover your progress.");
     question.answer = correctIndex;
     question.fact = answer.explanation || "";
     question.sourceUrl = answer.sourceUrl || "";
@@ -862,13 +815,10 @@ function handleClick(event) {
       saveState();
       render();
     }
-  } else if (action === "share-results") shareResult(false);
-  else if (action === "challenge-friend") shareResult(true);
-  else if (action === "download-card") downloadResultCard(currentAttempt());
-  else if (action === "play-again") {
-    const attempt = currentAttempt();
-    startGame(attempt?.mode === "practice" ? "practice" : "daily");
-  } else if (action === "toggle-review") {
+  } else if (action === "copy-results") void copyResult(false);
+  else if (action === "share-results") void shareResult(false);
+  else if (action === "challenge-friend") void shareResult(true);
+  else if (action === "toggle-review") {
     reviewOpen = !reviewOpen;
     render();
   }
@@ -892,6 +842,7 @@ function initialise() {
 function loadSnapshot() {
   apiLoading = true;
   apiError = "";
+  gameMessage = "";
   render();
   const challengeId = new URL(window.location.href).searchParams.get("challenge");
   const snapshotUrl = challengeId ? `/api/game?view=rankings&challenge=${encodeURIComponent(challengeId)}` : "/api/game?view=rankings";
