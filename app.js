@@ -26,6 +26,9 @@ let apiError = "";
 let gameMessage = "";
 let answerPending = false;
 let currentChallenge = null;
+let playerDisplayName = "";
+let profileSaving = false;
+let profileMessage = "";
 let leaderboardData = { total: 0, entries: [] };
 let categoryStatsData = new Map(CATEGORIES.map((category) => [category.id, { total: 0, correct: 0 }]));
 
@@ -259,6 +262,7 @@ function attemptsFromStats(stats = {}) {
 }
 
 function applySnapshot(snapshot) {
+  playerDisplayName = typeof snapshot.displayName === "string" ? snapshot.displayName : "";
   currentChallenge = snapshot.dailyChallenge || null;
   state.activeGames.daily = gameFromDaily(snapshot.dailyChallenge, snapshot.dailyState);
   state.activeGames.practice = gameFromPractice(snapshot.practiceState);
@@ -532,6 +536,7 @@ function renderResults(attempt = currentAttempt()) {
       <div class="result-actions"><button class="action-button primary-action" type="button" data-action="copy-results">Copy Results</button><button class="action-button" type="button" data-action="share-results">Share Results</button>${attempt.mode === "daily" && attempt.challengeId ? '<button class="action-button" type="button" data-action="challenge-friend">Challenge a Friend</button>' : ""}</div>
       <p class="result-status" id="share-status" role="status" aria-live="polite"></p>
     </div>
+    ${attempt.mode === "daily" ? profileEditorMarkup() : ""}
     ${categoryBreakdown}
     <p class="page-footer">Your completed score is verified by TenUp and saved to your private player profile. Practice results do not affect your daily streak.</p>
   </section>`;
@@ -569,6 +574,36 @@ function achievementData(streaks) {
   return { targets, earned, next };
 }
 
+function profileEditorMarkup() {
+  return `<section class="panel stats-panel profile-editor"><h2>Leaderboard name</h2><p class="stats-panel-subtitle">Choose a public nickname. Change it anytime without losing your scores or streak. Leave blank to appear as Daily player.</p><form data-profile-form><label for="player-display-name">Display name</label><div class="profile-name-row"><input id="player-display-name" name="displayName" type="text" maxlength="24" autocomplete="off" autocapitalize="off" placeholder="Daily player" value="${escapeHtml(playerDisplayName)}" ${profileSaving || apiLoading ? "disabled" : ""}><button class="action-button primary-action" type="submit" ${profileSaving || apiLoading ? "disabled" : ""}>${profileSaving ? "Saving…" : "Save name"}</button></div><p class="result-status" role="status">${escapeHtml(profileMessage)}</p></form></section>`;
+}
+
+async function savePlayerName(event) {
+  const form = event.target.closest("[data-profile-form]");
+  if (!form) return;
+  event.preventDefault();
+  if (profileSaving || apiLoading) return;
+  const input = form.elements.displayName;
+  const proposed = input.value.trim().replace(/ +/g, " ");
+  const button = form.querySelector("button");
+  const status = form.querySelector("[role=status]");
+  profileSaving = true;
+  input.disabled = button.disabled = true;
+  status.textContent = "Saving…";
+  try {
+    const result = await apiRequest("/api/game", { method: "POST", body: { action: "set-display-name", displayName: proposed } });
+    playerDisplayName = result.displayName || "";
+    if (result.rankings) leaderboardData = result.rankings;
+    profileMessage = "Name saved.";
+    profileSaving = false;
+    if (currentRoute === "stats" || currentRoute === "rankings" || currentRoute === "results") render();
+  } catch (error) {
+    profileSaving = false;
+    profileMessage = error.message;
+    if (form.isConnected) { input.disabled = button.disabled = false; status.textContent = profileMessage; }
+  }
+}
+
 function renderStats() {
   const attempts = state.attempts;
   const streaks = calculateStreaks();
@@ -585,6 +620,7 @@ function renderStats() {
   const recent = [...attempts].reverse().slice(0, 5);
   return `<section class="page stats-page" aria-labelledby="stats-title">
     <div class="stats-header"><div><div class="section-kicker">Your verified game history</div><h1 class="screen-title" id="stats-title">My Stats</h1><p>Your progress, saved to your private player profile.</p></div></div>
+    ${profileEditorMarkup()}
     <div class="stats-grid"><article class="stat-card"><strong>${attempts.length}</strong><span>Games completed</span></article><article class="stat-card"><strong>${streaks.current}</strong><span>Current streak</span></article><article class="stat-card"><strong>${streaks.longest}</strong><span>Longest streak</span></article><article class="stat-card"><strong>${average}</strong><span>Average score</span></article><article class="stat-card"><strong>${best}</strong><span>Personal best</span></article><article class="stat-card"><strong>${perfects}</strong><span>Perfect scores</span></article></div>
     <div class="stats-columns">
       <div class="stats-column">
@@ -622,8 +658,8 @@ function formatRankingDuration(seconds) {
 
 function renderRankings() {
   const entries = leaderboardData.entries || [];
-  const rows = entries.length ? `<ol class="ranking-list">${entries.map((entry) => `<li><span class="ranking-place">${entry.place}</span><span class="ranking-player">Daily player</span><strong>${entry.score}/10</strong><span class="ranking-time">${formatRankingDuration(entry.durationSeconds)}</span></li>`).join("")}</ol>` : `<p class="empty-state">No completed scores are recorded for today yet. Be the first to play.</p>`;
-  return `<section class="page" aria-labelledby="rankings-title"><div class="page-intro"><div class="section-kicker">Server-verified scores</div><h1 class="screen-title" id="rankings-title">Rankings</h1><p>Highest score ranks first. Tied scores are ordered by fastest completion time (minutes:seconds).</p></div><div class="panel rankings-card"><div class="rankings-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></div><h2>Today’s daily leaderboard</h2><p>${leaderboardData.total || 0} completed ${leaderboardData.total === 1 ? "score" : "scores"} recorded</p>${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : rows}</div></section>`;
+  const rows = entries.length ? `<ol class="ranking-list">${entries.map((entry) => `<li><span class="ranking-place">${entry.place}</span><span class="ranking-player">${escapeHtml(entry.displayName || "Daily player")}${entry.isYou ? " (you)" : ""}</span><strong>${entry.score}/10</strong><span class="ranking-time">${formatRankingDuration(entry.durationSeconds)}</span></li>`).join("")}</ol>` : `<p class="empty-state">No completed scores are recorded for today yet. Be the first to play.</p>`;
+  return `<section class="page" aria-labelledby="rankings-title"><div class="page-intro"><div class="section-kicker">Server-verified scores</div><h1 class="screen-title" id="rankings-title">Rankings</h1><p>Highest score ranks first. Tied scores are ordered by fastest completion time (minutes:seconds).</p></div><div class="panel rankings-card"><div class="rankings-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></div><h2>Today’s daily leaderboard</h2><p>${leaderboardData.total || 0} completed ${leaderboardData.total === 1 ? "score" : "scores"} recorded</p>${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : rows}</div>${profileEditorMarkup()}</section>`;
 }
 
 function render(attemptId) {
@@ -853,6 +889,7 @@ function handleAnswerKeys(event) {
 
 function initialise() {
   document.addEventListener("click", handleClick);
+  document.addEventListener("submit", savePlayerName);
   document.addEventListener("keydown", handleAnswerKeys);
   render();
   void loadSnapshot();

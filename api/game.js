@@ -77,11 +77,11 @@ async function getPracticeSession(supabase, playerId) {
   return data;
 }
 
-async function getRankings(supabase, challenge) {
+async function getRankings(supabase, challenge, playerId) {
   if (!challenge?.id) return { total: 0, entries: [] };
   const { data, count, error } = await supabase
     .from("tenup_daily_attempts")
-    .select("score, completed_at, elapsed_seconds", { count: "exact" })
+    .select("player_id, score, completed_at, elapsed_seconds", { count: "exact" })
     .eq("challenge_id", challenge.id)
     .eq("status", "completed")
     .order("score", { ascending: false })
@@ -90,10 +90,15 @@ async function getRankings(supabase, challenge) {
     .order("id", { ascending: true })
     .limit(10);
   if (error) throw error;
+  const ids = (data || []).map(row => row.player_id);
+  const profiles = ids.length ? unwrap(await supabase.from("tenup_player_profiles").select("player_id, display_name").in("player_id", ids), "profiles_failed") : [];
+  const names = new Map((profiles || []).map(row => [row.player_id, row.display_name]));
   return {
     total: count || 0,
     entries: (data || []).map((entry, index) => ({
       place: index + 1,
+      displayName: names.get(entry.player_id) || "Daily player",
+      isYou: entry.player_id === playerId,
       score: entry.score,
       completedAt: entry.completed_at,
       durationSeconds: entry.elapsed_seconds == null ? null : Number(entry.elapsed_seconds),
@@ -102,18 +107,19 @@ async function getRankings(supabase, challenge) {
 }
 
 async function getSnapshot(supabase, playerId, includeRankings, challengeId = null) {
-  const [challenge, stats, practiceSession, categoryStats] = await Promise.all([
+  const [challenge, stats, practiceSession, categoryStats, profile] = await Promise.all([
     getDailyChallenge(supabase, challengeId),
     supabase.rpc("tenup_get_stats", { p_player_id: playerId }).then((result) => unwrap(result, "stats_failed")),
     getPracticeSession(supabase, playerId),
+    supabase.from("tenup_player_profiles").select("display_name").eq("player_id", playerId).maybeSingle().then(result => unwrap(result, "profile_failed")),
     supabase.rpc("tenup_get_category_stats", { p_player_id: playerId }).then((result) => unwrap(result, "category_stats_failed")),
   ]);
   const [dailyState, practiceState, rankings] = await Promise.all([
     challenge ? getDailyState(supabase, playerId, challenge.id) : null,
     practiceSession ? getPracticeState(supabase, playerId, practiceSession.id) : null,
-    includeRankings ? getRankings(supabase, challenge) : null,
+    includeRankings ? getRankings(supabase, challenge, playerId) : null,
   ]);
-  return { dailyChallenge: challenge, dailyState, practiceState, stats: stats || { daily: [], practice: [] }, categoryStats: categoryStats || {}, ...(includeRankings ? { rankings } : {}) };
+  return { displayName: profile?.display_name || "", dailyChallenge: challenge, dailyState, practiceState, stats: stats || { daily: [], practice: [] }, categoryStats: categoryStats || {}, ...(includeRankings ? { rankings } : {}) };
 }
 
 async function handleGet(req, res, supabase, playerId) {
@@ -136,9 +142,21 @@ async function handlePost(req, res, supabase, playerId) {
   if (!verifySameOrigin(req)) throw new ApiError("Cross-origin requests are not accepted.", 403);
   const body = await parseJsonBody(req);
   const action = body.action;
-  const allowedActions = new Set(["start-daily", "start-practice", "answer"]);
+  const allowedActions = new Set(["start-daily", "start-practice", "answer", "set-display-name"]);
   if (!allowedActions.has(action)) throw new ApiError("Choose a valid game action.", 400);
   await rateLimit(supabase, ipSubject(req), "api-write", 90, 60);
+
+  if (action === "set-display-name") {
+    if (typeof body.displayName !== "string") throw new ApiError("Enter a valid display name.", 400);
+    const displayName = body.displayName.trim().replace(/ +/g, " ");
+    if (displayName && !/^[A-Za-z0-9][A-Za-z0-9 _-]{1,23}$/.test(displayName)) throw new ApiError("Use 2–24 letters, numbers, spaces, underscores or hyphens, starting with a letter or number.", 400);
+    if (/^(tenup|admin|administrator|moderator|support|official)([ _-]|$)/i.test(displayName)) throw new ApiError("Please choose a non-staff display name.", 400);
+    await rateLimit(supabase, playerId, "profile-name", 10, 3600);
+    if (displayName) unwrap(await supabase.from("tenup_player_profiles").upsert({ player_id: playerId, display_name: displayName, updated_at: new Date().toISOString() }, { onConflict: "player_id" }), "profile_save_failed");
+    else unwrap(await supabase.from("tenup_player_profiles").delete().eq("player_id", playerId), "profile_reset_failed");
+    const challenge = await getDailyChallenge(supabase);
+    return sendJson(res, 200, { displayName, rankings: await getRankings(supabase, challenge, playerId) });
+  }
 
   if (action === "start-daily") {
     const challengeId = body.challengeId == null ? null : body.challengeId;
