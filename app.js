@@ -13,65 +13,30 @@ const CATEGORIES = [
   { id: "wildcard", name: "Wildcard", color: "#ff8d82", icon: "<path d=\"M4 7h6l4 10h6M4 17h6l4-10h6\"/><path d=\"M17 4l3 3-3 3m0 4 3 3-3 3\"/>" },
 ];
 
-const QUESTIONS = [
-  { id: "geo-kyoto", category: "geography", difficulty: "Easy", question: "Which country is home to the city of Kyoto?", options: ["China", "Japan", "South Korea", "Vietnam"], answer: 1, fact: "Kyoto served as Japan’s imperial capital for more than a thousand years.", legacyIndex: 0 },
-  { id: "film-central-perk", category: "movies", difficulty: "Easy", question: "What is the name of the coffee shop in Friends?", options: ["Central Perk", "Monk’s Café", "The Coffee Bean", "Luke’s Diner"], answer: 0, fact: "Central Perk is the fictional coffeehouse where the friends often meet.", legacyIndex: 1 },
-  { id: "food-hummus", category: "food", difficulty: "Easy", question: "What is the main ingredient in traditional hummus?", options: ["Lentils", "Potatoes", "Chickpeas", "Peas"], answer: 2, fact: "Chickpeas are blended with tahini, lemon, and other ingredients to make traditional hummus.", legacyIndex: 2 },
-  { id: "sports-basketball", category: "sports", difficulty: "Medium", question: "How many players from one team are on the court during standard basketball play?", options: ["4", "6", "7", "5"], answer: 3, fact: "A standard basketball team has five players on the court at a time.", legacyIndex: 3 },
-  { id: "music-queen", category: "music", difficulty: "Medium", question: "Which band released “Bohemian Rhapsody” as a single in 1975?", options: ["Queen", "Pink Floyd", "The Beatles", "Fleetwood Mac"], answer: 0, fact: "Queen released the song as a single in 1975; it also appears on A Night at the Opera.", legacyIndex: 4 },
-  { id: "history-titanic", category: "history", difficulty: "Medium", question: "In which year did the Titanic sink?", options: ["1905", "1912", "1918", "1922"], answer: 1, fact: "The Titanic sank in the North Atlantic on April 15, 1912.", legacyIndex: 5 },
-  { id: "general-piano", category: "general", difficulty: "Medium", question: "How many keys does a standard full-size piano have?", options: ["76", "88", "92", "96"], answer: 1, fact: "A standard full-size piano has 88 keys: 52 white and 36 black.", legacyIndex: 8 },
-  { id: "science-jupiter", category: "science", difficulty: "Hard", question: "Among the eight planets, which has the shortest sidereal rotation period?", options: ["Mars", "Earth", "Jupiter", "Neptune"], answer: 2, fact: "Jupiter completes a sidereal rotation in about 9 hours and 56 minutes, the shortest planetary day in the Solar System.", legacyIndex: 6 },
-  { id: "pop-anduril", category: "pop", difficulty: "Hard", question: "In The Lord of the Rings films, what is the name of the sword reforged for Aragorn?", options: ["Narsil", "Glamdring", "Sting", "Andúril"], answer: 3, fact: "Andúril is reforged from the shards of Narsil and becomes Aragorn’s sword.", legacyIndex: 7 },
-  { id: "wildcard-utrecht", category: "wildcard", difficulty: "Expert", question: "Which 1713 treaty helped bring the War of the Spanish Succession to an end?", options: ["Treaty of Westphalia", "Treaty of Paris", "Treaty of Utrecht", "Treaty of Tordesillas"], answer: 2, fact: "The Peace of Utrecht was a series of treaties signed from 1713 that helped end the War of the Spanish Succession.", legacyIndex: 9 },
-];
-
-const STORAGE_KEY = "tenup-phase2";
-const LEGACY_PROGRESS_KEY = "tenup-demo";
-const LEGACY_HISTORY_KEY = "tenup-history";
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
-const QUESTION_BY_ID = new Map(QUESTIONS.map((question) => [question.id, question]));
-const DAILY_ORDER = ["geo-kyoto", "film-central-perk", "food-hummus", "sports-basketball", "music-queen", "history-titanic", "general-piano", "science-jupiter", "pop-anduril", "wildcard-utrecht"];
+const QUESTION_BY_ID = new Map();
 const DIFFICULTY_ORDER = { Easy: 0, Medium: 1, Hard: 2, Expert: 3 };
 const screen = document.querySelector("#app");
 let currentRoute = "home";
 let activeMode = "daily";
 let reviewOpen = false;
 let audioContext = null;
-let storageAvailable = true;
+let apiLoading = true;
+let apiError = "";
+let gameMessage = "";
+let answerPending = false;
+let currentChallenge = null;
+let leaderboardData = { total: 0, entries: [] };
+let categoryStatsData = new Map(CATEGORIES.map((category) => [category.id, { total: 0, correct: 0 }]));
 
 function todayKey(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
-function isValidAnswer(value) {
-  return Number.isInteger(value) && value >= 0 && value <= 3;
-}
-
-function validateAnswers(answers) {
-  return Array.isArray(answers) && answers.length === QUESTIONS.length && answers.every((answer) => answer === null || isValidAnswer(answer));
-}
-
-function blankAnswers() {
-  return Array(QUESTIONS.length).fill(null);
-}
-
-function shuffle(values) {
-  const shuffled = [...values];
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-  }
-  return shuffled;
-}
-
-function practiceQuestionOrder() {
-  return ["Easy", "Medium", "Hard", "Expert"].flatMap((difficulty) =>
-    shuffle(QUESTIONS.filter((question) => question.difficulty === difficulty).map((question) => question.id)),
-  );
+function blankAnswers(length = 10) {
+  return Array(length).fill(null);
 }
 
 function completedCount(answers) {
@@ -82,133 +47,14 @@ function findNextQuestion(answers, after = -1) {
   return answers.findIndex((answer, index) => index > after && answer === null);
 }
 
-function validateChallenge(questionIds) {
-  if (!Array.isArray(questionIds) || questionIds.length !== 10 || new Set(questionIds).size !== 10) return false;
-  const selected = questionIds.map((id) => QUESTION_BY_ID.get(id));
-  if (selected.some((question) => !question)) return false;
-  if (new Set(selected.map((question) => question.category)).size !== 10) return false;
-  const counts = selected.reduce((result, question) => {
-    result[question.difficulty] = (result[question.difficulty] || 0) + 1;
-    return result;
-  }, {});
-  const correctDistribution = counts.Easy === 3 && counts.Medium === 4 && counts.Hard === 2 && counts.Expert === 1;
-  const increasingDifficulty = selected.every((question, index) => index === 0 || DIFFICULTY_ORDER[question.difficulty] >= DIFFICULTY_ORDER[selected[index - 1].difficulty]);
-  return correctDistribution && increasingDifficulty;
-}
-
 function makeEmptyState() {
-  return { version: 2, attempts: [], activeGames: { daily: null, practice: null }, soundEnabled: false };
+  return { attempts: [], activeGames: { daily: null, practice: null }, lastResult: null, soundEnabled: false };
 }
 
-function sanitizeAttempt(attempt) {
-  if (!attempt || typeof attempt !== "object" || !Number.isInteger(attempt.score) || attempt.score < 0 || attempt.score > 10) return null;
-  const isLegacy = attempt.mode === "legacy";
-  const date = typeof attempt.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(attempt.date) ? attempt.date : null;
-  const questionIds = Array.isArray(attempt.questionIds) && attempt.questionIds.every((id) => QUESTION_BY_ID.has(id)) ? attempt.questionIds : null;
-  const answers = validateAnswers(attempt.answers) ? attempt.answers : null;
-  return {
-    id: typeof attempt.id === "string" ? attempt.id.slice(0, 80) : `attempt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    score: attempt.score,
-    mode: ["daily", "practice", "legacy"].includes(attempt.mode) ? attempt.mode : "legacy",
-    date,
-    durationSeconds: Number.isFinite(attempt.durationSeconds) && attempt.durationSeconds >= 0 ? Math.min(86400, Math.round(attempt.durationSeconds)) : null,
-    completedAt: Number.isFinite(attempt.completedAt) ? attempt.completedAt : null,
-    questionIds: questionIds && questionIds.length === 10 ? questionIds : null,
-    answers: questionIds && questionIds.length === 10 && answers ? answers : null,
-    isLegacy,
-  };
-}
-
-function sanitizeActiveGame(game, mode) {
-  if (!game || typeof game !== "object" || !validateAnswers(game.answers) || !validateChallenge(game.questionIds)) return null;
-  const date = typeof game.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(game.date) ? game.date : todayKey();
-  const index = Number.isInteger(game.index) && game.index >= 0 && game.index < 10 ? game.index : Math.max(0, findNextQuestion(game.answers));
-  const validOptionOrders = Array.isArray(game.optionOrders) && game.optionOrders.length === 10 && game.optionOrders.every((order) => Array.isArray(order) && order.length === 4 && new Set(order).size === 4 && order.every(isValidAnswer));
-  const optionOrders = validOptionOrders ? game.optionOrders : game.questionIds.map(() => [0, 1, 2, 3]);
-  return {
-    id: typeof game.id === "string" ? game.id.slice(0, 80) : `game-${Date.now()}`,
-    mode,
-    date,
-    questionIds: game.questionIds,
-    optionOrders,
-    answers: game.answers,
-    index,
-    startedAt: Number.isFinite(game.startedAt) ? game.startedAt : Date.now(),
-  };
-}
-
-function migrateLegacyState() {
-  const state = makeEmptyState();
-  try {
-    const oldHistory = JSON.parse(localStorage.getItem(LEGACY_HISTORY_KEY) || "[]");
-    if (Array.isArray(oldHistory)) {
-      state.attempts = oldHistory.slice(-500).filter((score) => Number.isInteger(score) && score >= 0 && score <= 10).map((score, index) => ({
-        id: `legacy-${index}-${score}`,
-        score,
-        mode: "legacy",
-        date: null,
-        durationSeconds: null,
-        completedAt: null,
-        questionIds: null,
-        answers: null,
-        isLegacy: true,
-      }));
-    }
-  } catch {}
-  try {
-    const oldAnswers = JSON.parse(localStorage.getItem(LEGACY_PROGRESS_KEY) || "[]");
-    if (Array.isArray(oldAnswers) && oldAnswers.length > 0 && oldAnswers.length <= 10 && oldAnswers.every(isValidAnswer)) {
-      const answersById = new Map();
-      for (const question of QUESTIONS) {
-        if (question.legacyIndex < oldAnswers.length) answersById.set(question.id, oldAnswers[question.legacyIndex]);
-      }
-      const migratedAnswers = DAILY_ORDER.map((id) => answersById.has(id) ? answersById.get(id) : null);
-      const nextIndex = findNextQuestion(migratedAnswers);
-      state.activeGames.daily = {
-        id: `migrated-${Date.now()}`,
-        mode: "daily",
-        date: todayKey(),
-        questionIds: DAILY_ORDER,
-        optionOrders: DAILY_ORDER.map(() => [0, 1, 2, 3]),
-        answers: migratedAnswers,
-        index: nextIndex === -1 ? 9 : nextIndex,
-        startedAt: Date.now(),
-      };
-    }
-  } catch {}
-  return state;
-}
-
-function loadState() {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) return migrateLegacyState();
-    const parsed = JSON.parse(stored);
-    if (!parsed || parsed.version !== 2 || !Array.isArray(parsed.attempts)) return makeEmptyState();
-    return {
-      version: 2,
-      attempts: parsed.attempts.slice(-500).map(sanitizeAttempt).filter(Boolean),
-      activeGames: {
-        daily: sanitizeActiveGame(parsed.activeGames?.daily, "daily"),
-        practice: sanitizeActiveGame(parsed.activeGames?.practice, "practice"),
-      },
-      soundEnabled: parsed.soundEnabled === true,
-    };
-  } catch {
-    storageAvailable = false;
-    return makeEmptyState();
-  }
-}
-
-let state = loadState();
+let state = makeEmptyState();
 
 function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    storageAvailable = true;
-  } catch {
-    storageAvailable = false;
-  }
+  // Scores and game progress are persisted by the server, not browser storage.
 }
 
 function categoryById(id) {
@@ -227,15 +73,25 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 }
 
+function sourceLinkMarkup(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return "";
+    return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer">Source</a>`;
+  } catch {
+    return "";
+  }
+}
+
 function getGameQuestions(game) {
-  if (!game || !validateChallenge(game.questionIds)) return [];
-  return game.questionIds.map((id) => QUESTION_BY_ID.get(id));
+  if (!game || !Array.isArray(game.questionIds)) return [];
+  return game.questionIds.map((id) => QUESTION_BY_ID.get(id)).filter(Boolean);
 }
 
 function scoreAnswers(questionIds, answers) {
   return questionIds.reduce((score, id, index) => {
     const question = QUESTION_BY_ID.get(id);
-    return score + (question && answers[index] === question.answer ? 1 : 0);
+    return score + (question && answers[index] !== null && answers[index] === question.answer ? 1 : 0);
   }, 0);
 }
 
@@ -283,68 +139,216 @@ function bestScore() {
 }
 
 function todayDailyGame() {
-  const game = state.activeGames.daily;
-  return game && game.date === todayKey() ? game : null;
+  return state.activeGames.daily;
 }
 
 function activeGameFor(mode) {
-  if (mode === "daily") return todayDailyGame();
-  return state.activeGames.practice;
+  return state.activeGames[mode] || null;
 }
 
-function startGame(mode) {
+function identityOptionOrders(length) {
+  return Array.from({ length }, () => [0, 1, 2, 3]);
+}
+
+async function apiRequest(url, options = {}) {
+  const headers = { Accept: "application/json", ...options.headers };
+  const request = { ...options, headers, credentials: "same-origin" };
+  if (options.body && typeof options.body !== "string") {
+    headers["Content-Type"] = "application/json";
+    request.body = JSON.stringify(options.body);
+  }
+  const response = await fetch(url, request);
+  let payload;
+  try { payload = await response.json(); } catch { payload = {}; }
+  if (!response.ok) throw new Error(payload.error || "TenUp couldn’t complete that request.");
+  return payload;
+}
+
+function normalizeQuestion(raw, answerRecord = null) {
+  const options = Array.isArray(raw.options) ? raw.options.map(String) : [];
+  const record = answerRecord || raw;
+  const correctIndex = Number.isInteger(record.correctIndex)
+    ? record.correctIndex
+    : typeof record.correctAnswer === "string" ? options.indexOf(record.correctAnswer) : null;
+  const question = {
+    id: raw.id,
+    category: raw.category,
+    difficulty: String(raw.difficulty || "").charAt(0).toUpperCase() + String(raw.difficulty || "").slice(1),
+    question: raw.question || raw.prompt || "",
+    options,
+    answer: Number.isInteger(correctIndex) && correctIndex >= 0 ? correctIndex : null,
+    answerIndex: Number.isInteger(record.answerIndex) ? record.answerIndex : null,
+    fact: record.explanation || raw.explanation || "",
+    sourceUrl: record.sourceUrl || raw.sourceUrl || "",
+    isCorrect: typeof record.isCorrect === "boolean" ? record.isCorrect : null,
+  };
+  QUESTION_BY_ID.set(question.id, question);
+  return question;
+}
+
+function gameFromDaily(challenge, dailyState) {
+  if (!challenge?.questions?.length || !dailyState?.id) return null;
+  const answerById = new Map((dailyState.answers || []).map((answer) => [answer.questionId, answer]));
+  const questions = challenge.questions.map((question) => normalizeQuestion(question, answerById.get(question.id)));
+  const questionIds = questions.map((question) => question.id);
+  const answers = questions.map((question) => answerById.get(question.id)?.answerIndex ?? null);
+  const next = findNextQuestion(answers);
+  return {
+    id: dailyState.id,
+    challengeId: challenge.id,
+    mode: "daily",
+    date: challenge.date,
+    status: dailyState.status,
+    questionIds,
+    optionOrders: identityOptionOrders(questions.length),
+    answers,
+    index: next === -1 ? questions.length - 1 : next,
+    startedAt: Date.parse(dailyState.startedAt) || Date.now(),
+  };
+}
+
+function gameFromPractice(practiceState) {
+  if (!practiceState?.id || !Array.isArray(practiceState.questions)) return null;
+  const questions = practiceState.questions.map((question) => normalizeQuestion(question));
+  const questionIds = questions.map((question) => question.id);
+  const answers = questions.map((question) => Number.isInteger(question.answerIndex) ? question.answerIndex : null);
+  const next = findNextQuestion(answers);
+  return {
+    id: practiceState.id,
+    mode: "practice",
+    date: null,
+    status: practiceState.completedAt ? "completed" : "in_progress",
+    questionIds,
+    optionOrders: identityOptionOrders(questions.length),
+    answers,
+    index: next === -1 ? questions.length - 1 : next,
+    startedAt: Date.parse(practiceState.startedAt) || Date.now(),
+  };
+}
+
+function attemptsFromStats(stats = {}) {
+  const daily = (stats.daily || []).map((attempt) => ({
+    id: attempt.attemptId,
+    score: attempt.score,
+    mode: "daily",
+    date: attempt.date,
+    durationSeconds: null,
+    completedAt: Date.parse(attempt.completedAt) || null,
+    questionIds: null,
+    answers: null,
+  }));
+  const practice = (stats.practice || []).map((session) => ({
+    id: session.sessionId,
+    score: session.score,
+    mode: "practice",
+    date: null,
+    durationSeconds: session.startedAt && session.completedAt ? Math.max(0, Math.round((Date.parse(session.completedAt) - Date.parse(session.startedAt)) / 1000)) : null,
+    completedAt: Date.parse(session.completedAt) || null,
+    questionIds: null,
+    answers: null,
+  }));
+  return [...daily, ...practice].filter((attempt) => attempt.id && Number.isInteger(attempt.score)).sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0)).slice(-500);
+}
+
+function applySnapshot(snapshot) {
+  currentChallenge = snapshot.dailyChallenge || null;
+  state.activeGames.daily = gameFromDaily(snapshot.dailyChallenge, snapshot.dailyState);
+  state.activeGames.practice = gameFromPractice(snapshot.practiceState);
+  state.attempts = attemptsFromStats(snapshot.stats);
+  leaderboardData = snapshot.rankings || leaderboardData;
+  categoryStatsData = new Map(CATEGORIES.map((category) => [category.id, snapshot.categoryStats?.[category.id] || { total: 0, correct: 0 }]));
+  if (state.activeGames.daily?.status === "completed") state.activeGames.daily.status = "completed";
+}
+
+function attemptFromResult(result, mode, challengeId = null) {
+  const answerById = new Map((result.answers || []).map((answer) => [answer.questionId, answer]));
+  const questions = (result.questions || []).map((raw) => {
+    const answer = mode === "daily" ? answerById.get(raw.id) : raw;
+    return normalizeQuestion(raw, answer);
+  });
+  const questionIds = questions.map((question) => question.id);
+  const answers = questions.map((question) => {
+    const answer = mode === "daily" ? answerById.get(question.id) : question;
+    return Number.isInteger(answer?.answerIndex) ? answer.answerIndex : null;
+  });
+  const completedAt = Date.parse(result.completedAt) || Date.now();
+  const startedAt = Date.parse(result.startedAt) || completedAt;
+  return {
+    id: result.id,
+    challengeId: mode === "daily" ? challengeId || result.challengeId || null : null,
+    score: Number.isInteger(result.score) ? result.score : questions.reduce((total, question, index) => total + (answers[index] !== null && answers[index] === question.answer ? 1 : 0), 0),
+    mode,
+    date: result.date || currentChallenge?.date || null,
+    durationSeconds: Math.max(0, Math.round((completedAt - startedAt) / 1000)),
+    completedAt,
+    questionIds,
+    answers,
+  };
+}
+
+async function openResult(mode, resultId, suppliedResult = null, challengeId = null) {
+  try {
+    const payload = suppliedResult ? { result: suppliedResult } : await apiRequest(`/api/game?mode=${encodeURIComponent(mode)}&resultId=${encodeURIComponent(resultId)}`);
+    const attempt = attemptFromResult(payload.result, mode, challengeId);
+    state.lastResult = attempt;
+    state.attempts = [...state.attempts.filter((item) => item.id !== attempt.id), attempt].sort((a, b) => (a.completedAt || 0) - (b.completedAt || 0)).slice(-500);
+    if (mode === "practice") state.activeGames.practice = null;
+    if (mode === "daily" && state.activeGames.daily?.id === attempt.id) state.activeGames.daily.status = "completed";
+    currentRoute = "results";
+    apiError = "";
+    render(attempt.id);
+  } catch (error) {
+    apiError = error.message;
+    render();
+  }
+}
+
+async function startGame(mode, restart = false) {
   const existing = activeGameFor(mode);
-  if (existing) {
+  if (existing && !restart) {
+    if (existing.status === "completed") return openResult(mode, existing.id, null, existing.challengeId);
     activeMode = mode;
     currentRoute = "game";
     render();
     return;
   }
-  const questionIds = mode === "daily" ? [...DAILY_ORDER] : practiceQuestionOrder();
-  const optionOrders = mode === "daily" ? questionIds.map(() => [0, 1, 2, 3]) : questionIds.map(() => shuffle([0, 1, 2, 3]));
-  const answers = blankAnswers();
-  activeMode = mode;
-  state.activeGames[mode] = {
-    id: `game-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    mode,
-    date: todayKey(),
-    questionIds,
-    optionOrders,
-    answers,
-    index: 0,
-    startedAt: Date.now(),
-  };
-  saveState();
-  currentRoute = "game";
+  if (mode === "daily" && !currentChallenge?.id) {
+    apiError = "Today’s challenge is temporarily unavailable.";
+    render();
+    return;
+  }
+  answerPending = true;
+  gameMessage = "";
+  apiError = "";
   render();
+  try {
+    const challengeId = mode === "daily" ? new URL(window.location.href).searchParams.get("challenge") : null;
+    const payload = await apiRequest("/api/game", {
+      method: "POST",
+      body: { action: mode === "daily" ? "start-daily" : "start-practice", ...(challengeId ? { challengeId } : {}) },
+    });
+    const game = mode === "daily" ? gameFromDaily(payload.dailyChallenge, payload.dailyState) : gameFromPractice(payload.practiceState);
+    if (!game) throw new Error("The game could not be started. Please try again.");
+    currentChallenge = payload.dailyChallenge || currentChallenge;
+    state.activeGames[mode] = game;
+    activeMode = mode;
+    currentRoute = "game";
+    if (game.status === "completed") return openResult(mode, game.id, null, game.challengeId);
+  } catch (error) {
+    apiError = error.message;
+  } finally {
+    answerPending = false;
+    render();
+  }
 }
 
-function completeGame(game) {
-  if (!game || !validateChallenge(game.questionIds) || completedCount(game.answers) !== 10) return;
-  const score = scoreAnswers(game.questionIds, game.answers);
-  const completedAt = Date.now();
-  const durationSeconds = Math.max(0, Math.round((completedAt - game.startedAt) / 1000));
-  const attempt = {
-    id: `attempt-${completedAt}-${Math.random().toString(36).slice(2, 8)}`,
-    score,
-    mode: game.mode,
-    date: todayKey(),
-    durationSeconds,
-    completedAt,
-    questionIds: [...game.questionIds],
-    answers: [...game.answers],
-    isLegacy: false,
-  };
-  state.attempts.push(attempt);
-  state.attempts = state.attempts.slice(-500);
-  state.activeGames[game.mode] = null;
-  saveState();
-  currentRoute = "results";
-  render(attempt.id);
+async function completeGame(game, result = null) {
+  if (!game || completedCount(game.answers) !== game.questionIds.length) return;
+  await openResult(game.mode, game.id, result, game.challengeId);
 }
 
 function currentAttempt() {
-  return state.attempts[state.attempts.length - 1] || null;
+  return state.lastResult || state.attempts[state.attempts.length - 1] || null;
 }
 
 function setNavigation(route) {
@@ -357,24 +361,25 @@ function setNavigation(route) {
 
 function renderHome() {
   const game = todayDailyGame();
-  const isChallenge = new URL(window.location.href).searchParams.get("challenge") === "001";
-  const buttonLabel = game ? "Continue today’s Ten" : isChallenge ? "Play the challenged Ten" : dailyAttempts().some((attempt) => attempt.date === todayKey()) ? "Play today’s Ten again" : "Play Today’s Ten";
-  const storageMessage = storageAvailable ? "Your progress saves on this device." : "Progress can’t be saved in this browser right now.";
+  const isChallenge = new URL(window.location.href).searchParams.has("challenge");
+  const buttonLabel = apiLoading ? "Loading today’s Ten…" : game?.status === "completed" ? isChallenge ? "See the challenged result" : "See today’s result" : game ? isChallenge ? "Continue the challenged Ten" : "Continue today’s Ten" : currentChallenge ? isChallenge ? "Play the challenged Ten" : "Play Today’s Ten" : "Today’s Ten is loading";
+  const challengeDate = currentChallenge?.date ? new Date(`${currentChallenge.date}T12:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric" }) : "Today";
+  const storageMessage = apiError ? escapeHtml(apiError) : apiLoading ? "Connecting to your player profile…" : "Your progress saves to your private player profile.";
   return `<section class="page home-page">
     <div class="hero">
-      <div class="hero-kicker">${isChallenge ? "A FRIEND CHALLENGED YOU · ROUND #001" : "A SAMPLE DAILY CHALLENGE · ROUND #001"}</div>
+      <div class="hero-kicker">${isChallenge ? "A FRIEND CHALLENGED YOU" : `THE DAILY TEN · ${escapeHtml(challengeDate)}`}</div>
       <h1>Think you can get</h1>
       <span class="hero-score">10/10?</span>
       <p class="hero-copy">10 questions. 10 categories. Every day.</p>
-      <button class="play-button" type="button" data-action="start-daily">${logoArrow()}<span>${buttonLabel}</span></button>
+      <button class="play-button" type="button" data-action="start-daily" ${apiLoading || !currentChallenge ? "disabled" : ""}>${logoArrow()}<span>${buttonLabel}</span></button>
       <p class="hero-meta">Free to play <span>·</span> No sign-up <span>·</span> 3 minutes</p>
-      <p class="storage-note">${storageMessage}</p>
+      <p class="storage-note" role="status">${storageMessage}</p>
     </div>
     <section aria-labelledby="category-heading">
       <div class="section-heading"><h2 id="category-heading">Ten rounds. One big finish.</h2><p>Pick your kind of trivia</p></div>
       <div class="category-grid">${CATEGORIES.map((category, index) => `<article class="category-tile" style="--category:${category.color}">${iconMarkup(category)}<div><div class="category-name">${category.name}</div><div class="category-round">Round ${String(index + 1).padStart(2, "0")}</div></div></article>`).join("")}</div>
     </section>
-    <p class="page-footer">Sample questions are not independently fact-checked. Daily rotation and global rankings are not live yet; scores and stats stay on this device.</p>
+    <p class="page-footer">Daily progress and scores are verified and saved on the server. Practice remains separate from your daily streak.</p>
   </section>`;
 }
 
@@ -409,16 +414,17 @@ function renderGame() {
     else if (locked) stateClass = "is-muted";
     return `<button class="answer-button ${stateClass}" type="button" data-action="answer" data-answer="${choiceIndex}" ${locked ? "disabled" : ""} aria-pressed="${selected === optionIndex}"><span class="answer-letter">${String.fromCharCode(65 + choiceIndex)}</span><span>${escapeHtml(question.options[optionIndex])}</span></button>`;
   }).join("");
-  const feedback = locked ? `<div class="feedback" role="status"><div class="feedback-head ${selected === question.answer ? "is-correct" : "is-wrong"}">${selected === question.answer ? "Correct. Nice one." : `Not quite. The answer is ${escapeHtml(question.options[question.answer])}.`}</div><p>${escapeHtml(question.fact)}</p></div><button class="next-button" type="button" data-action="next-question">${isLast ? "See your results" : "Next question"} <span aria-hidden="true">→</span></button>` : "";
-  const modeLabel = game.mode === "daily" ? "TODAY’S SAMPLE TEN" : "PRACTICE ROUND";
+  const feedback = locked ? `<div class="feedback" role="status"><div class="feedback-head ${selected === question.answer ? "is-correct" : "is-wrong"}">${selected === question.answer ? "Correct. Nice one." : `Not quite. The answer is ${escapeHtml(question.options[question.answer])}.`}</div><p>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)}</p></div><button class="next-button" type="button" data-action="next-question">${isLast ? "See your results" : "Next question"} <span aria-hidden="true">→</span></button>` : "";
+  const modeLabel = game.mode === "daily" ? "TODAY’S DAILY TEN" : "PRACTICE ROUND";
   return `<section class="page game-page" aria-labelledby="question-title">
-    <div class="game-topline"><span>Question ${index + 1} of 10 <span class="screen-reader-only">· ${modeLabel}</span></span><span class="score-label">Score ${currentScore}/10</span></div>
+    <div class="game-topline"><span>Question ${index + 1} of ${questions.length} <span class="screen-reader-only">· ${modeLabel}</span></span><span class="score-label">Score ${currentScore}/${questions.length}</span></div>
     ${progressMarkup(game, questions, index)}
     <article class="panel question-card" style="--category:${category.color}">
       <div class="question-meta"><div class="question-category">${iconMarkup(category)}<span>${category.name}</span></div><span class="difficulty">${question.difficulty}</span></div>
       <h1 class="question-title" id="question-title">${escapeHtml(question.question)}</h1>
     </article>
     <div class="answers" role="group" aria-label="Answer choices">${choices}</div>
+    ${answerPending ? '<p class="result-status" role="status">Checking your answer…</p>' : gameMessage ? `<p class="result-status" role="alert">${escapeHtml(gameMessage)}</p>` : ""}
     ${feedback}
   </section>`;
 }
@@ -430,8 +436,13 @@ function formatDuration(seconds) {
   return `${minutes}:${String(remainder).padStart(2, "0")}`;
 }
 
+function formatChallengeDate(date) {
+  if (!date) return "Daily Ten";
+  return new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 function resultCopy(score, mode) {
-  const prefix = mode === "daily" ? "You finished today’s Ten." : "Practice round complete.";
+  const prefix = mode === "daily" ? "You finished this daily Ten." : "Practice round complete.";
   if (score === 10) return { title: "A perfect Ten!", message: `${prefix} Every answer, absolutely right.` };
   if (score >= 8) return { title: "Brilliant run.", message: `${prefix} You were only a step from perfect.` };
   if (score >= 5) return { title: "Nicely played.", message: `${prefix} A few new facts for next time.` };
@@ -459,7 +470,7 @@ function renderReview(attempt, questions) {
     const category = categoryById(question.category);
     const selected = attempt.answers?.[index];
     const correct = selected === question.answer;
-    return `<article class="review-item"><div class="review-item-top">${iconMarkup(category)}<span>${category.name}</span><span class="review-result ${correct ? "is-correct" : "is-wrong"}">${correct ? "Correct" : "Missed"}</span></div><h3>${escapeHtml(question.question)}</h3><p>Your answer: ${escapeHtml(question.options[selected] ?? "No answer recorded")} · Correct answer: ${escapeHtml(question.options[question.answer])}<br>${escapeHtml(question.fact)}</p></article>`;
+    return `<article class="review-item"><div class="review-item-top">${iconMarkup(category)}<span>${category.name}</span><span class="review-result ${correct ? "is-correct" : "is-wrong"}">${correct ? "Correct" : "Missed"}</span></div><h3>${escapeHtml(question.question)}</h3><p>Your answer: ${escapeHtml(question.options[selected] ?? "No answer recorded")} · Correct answer: ${escapeHtml(question.options[question.answer])}<br>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)}</p></article>`;
   }).join("")}</div>`;
 }
 
@@ -496,7 +507,7 @@ function renderResults(attempt = currentAttempt()) {
   }).join("")}</div><button class="action-button review-button" type="button" data-action="toggle-review" aria-expanded="${reviewOpen}">${reviewOpen ? "Hide answer review" : "Review answers"}</button>${renderReview(attempt, questions)}</section>` : "";
   return `<section class="page results-page" aria-labelledby="results-title">
     <div class="panel results-hero">
-      <div class="results-overline">${attempt.mode === "daily" ? "TENUP #001 · DAILY SAMPLE" : "TENUP · PRACTICE ROUND"}</div>
+      <div class="results-overline">${attempt.mode === "daily" ? `TENUP · ${escapeHtml(formatChallengeDate(attempt.date))} DAILY TEN` : "TENUP · PRACTICE ROUND"}</div>
       <h1 class="results-title" id="results-title">${copy.title}</h1>
       <p class="results-subtitle">${copy.message}</p>
       <div class="score-ring" style="--score-angle:${attempt.score * 36}deg" role="img" aria-label="Final score ${attempt.score} out of 10"><div class="score-number">${attempt.score}<span>OUT OF 10</span></div></div>
@@ -506,23 +517,12 @@ function renderResults(attempt = currentAttempt()) {
       <p class="result-status" id="share-status" role="status" aria-live="polite"></p>
     </div>
     ${categoryBreakdown}
-    <p class="page-footer">Your score is stored on this device only. There are no server-verified scores or public rankings in this version.</p>
+    <p class="page-footer">Your completed score is verified by TenUp and saved to your private player profile. Practice results do not affect your daily streak.</p>
   </section>`;
 }
 
 function calculateCategoryPerformance() {
-  const stats = new Map(CATEGORIES.map((category) => [category.id, { total: 0, correct: 0 }]));
-  for (const attempt of state.attempts) {
-    if (!attempt.questionIds || !attempt.answers) continue;
-    attempt.questionIds.forEach((id, index) => {
-      const question = QUESTION_BY_ID.get(id);
-      if (!question || attempt.answers[index] === null) return;
-      const entry = stats.get(question.category);
-      entry.total += 1;
-      if (attempt.answers[index] === question.answer) entry.correct += 1;
-    });
-  }
-  return stats;
+  return categoryStatsData;
 }
 
 function weeklyActivity() {
@@ -568,7 +568,7 @@ function renderStats() {
   const achievements = achievementData(streaks);
   const recent = [...attempts].reverse().slice(0, 5);
   return `<section class="page stats-page" aria-labelledby="stats-title">
-    <div class="stats-header"><div><div class="section-kicker">Your local game history</div><h1 class="screen-title" id="stats-title">My Stats</h1><p>Your progress, from games you’ve actually played.</p></div></div>
+    <div class="stats-header"><div><div class="section-kicker">Your verified game history</div><h1 class="screen-title" id="stats-title">My Stats</h1><p>Your progress, saved to your private player profile.</p></div></div>
     <div class="stats-grid"><article class="stat-card"><strong>${attempts.length}</strong><span>Games completed</span></article><article class="stat-card"><strong>${streaks.current}</strong><span>Current streak</span></article><article class="stat-card"><strong>${streaks.longest}</strong><span>Longest streak</span></article><article class="stat-card"><strong>${average}</strong><span>Average score</span></article><article class="stat-card"><strong>${best}</strong><span>Personal best</span></article><article class="stat-card"><strong>${perfects}</strong><span>Perfect scores</span></article></div>
     <div class="stats-columns">
       <div class="stats-column">
@@ -588,17 +588,19 @@ function renderStats() {
         <section class="panel stats-panel" style="margin-top:12px"><h2>Recent rounds</h2>${recent.length ? `<div class="recent-list">${recent.map((attempt) => `<div class="recent-row"><span>${attempt.date ? new Date(`${attempt.date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "Earlier result"} · ${attempt.mode === "practice" ? "Practice" : attempt.mode === "legacy" ? "Earlier" : "Daily"}</span><strong>${attempt.score}/10</strong></div>`).join("")}</div>` : "<p class=\"empty-state\">Your first completed round will show up here. No made-up stats.</p>"}</section>
       </div>
     </div>
-    <p class="stats-disclaimer">Stats use locally saved activity on this device and can’t be used as verified global rankings. Clear this browser’s site data and the saved history will be removed.</p>
+    <p class="stats-disclaimer">Stats are based on completed games verified by the TenUp server. Your private player cookie keeps this activity linked without requiring an account.</p>
   </section>`;
 }
 
 function renderPractice() {
   const game = activeGameFor("practice");
-  return `<section class="page" aria-labelledby="practice-title"><div class="page-intro"><div class="section-kicker">No streak pressure</div><h1 class="screen-title" id="practice-title">Practice</h1><p>Take another run through all ten categories. Category and answer order can change; the difficulty steadily climbs. Practice won’t affect your daily streak.</p></div><div class="panel practice-actions"><button class="play-button" type="button" data-action="${game ? "continue-practice" : "start-practice"}">${logoArrow()}<span>${game ? "Continue practice" : "Start a practice round"}</span></button><div class="practice-callout">Same sample set · shuffled within difficulty · saved on this device</div>${game ? '<button class="action-button review-button" type="button" data-action="restart-practice">Start a fresh practice round</button>' : ""}</div></section>`;
+  return `<section class="page" aria-labelledby="practice-title"><div class="page-intro"><div class="section-kicker">No streak pressure</div><h1 class="screen-title" id="practice-title">Practice</h1><p>Take another run through verified questions. Practice won’t affect your daily streak.</p></div><div class="panel practice-actions"><button class="play-button" type="button" data-action="${game ? "continue-practice" : "start-practice"}" ${apiLoading ? "disabled" : ""}>${logoArrow()}<span>${game ? "Continue practice" : "Start a practice round"}</span></button><div class="practice-callout">Your answers and progress are saved on the server.</div>${game ? '<button class="action-button review-button" type="button" data-action="restart-practice">Start a fresh practice round</button>' : ""}${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : ""}</div></section>`;
 }
 
 function renderRankings() {
-  return `<section class="page" aria-labelledby="rankings-title"><div class="page-intro"><div class="section-kicker">A fair game comes first</div><h1 class="screen-title" id="rankings-title">Rankings</h1><p>For a leaderboard to mean anything, scores need to be verified fairly.</p></div><div class="panel rankings-card"><div class="rankings-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></div><h2>Global rankings aren’t live yet.</h2><p>This sample version stores scores in your browser. There’s no server-side score verification or real player dataset, so publishing a leaderboard would be misleading.</p><div class="rankings-note">Rankings will need a trusted question service, secure score validation, and shared player storage.</div></div></section>`;
+  const entries = leaderboardData.entries || [];
+  const rows = entries.length ? `<ol class="ranking-list">${entries.map((entry) => `<li><span class="ranking-place">${entry.place}</span><span class="ranking-player">Daily player</span><strong>${entry.score}/10</strong><span class="ranking-time">${entry.completedAt ? new Date(entry.completedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "—"}</span></li>`).join("")}</ol>` : `<p class="empty-state">No completed scores are recorded for today yet. Be the first to play.</p>`;
+  return `<section class="page" aria-labelledby="rankings-title"><div class="page-intro"><div class="section-kicker">Server-verified scores</div><h1 class="screen-title" id="rankings-title">Rankings</h1><p>Today’s top verified scores, ordered by score and then finish time.</p></div><div class="panel rankings-card"><div class="rankings-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></div><h2>Today’s daily leaderboard</h2><p>${leaderboardData.total || 0} completed ${leaderboardData.total === 1 ? "score" : "scores"} recorded</p>${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : rows}</div></section>`;
 }
 
 function render(attemptId) {
@@ -654,10 +656,11 @@ function displayStatus(message) {
 function sharePayload(attempt, challenge = false) {
   const squares = attempt.questionIds && attempt.answers ? attempt.questionIds.map((id, index) => attempt.answers[index] === QUESTION_BY_ID.get(id).answer ? "🟩" : "🟥") : [];
   const rows = `${squares.slice(0, 5).join("")}${squares.length > 5 ? ` ${squares.slice(5).join("")}` : ""}`;
-  const heading = attempt.mode === "daily" ? "TenUp #001" : "TenUp · Practice";
+  const heading = attempt.mode === "daily" ? `TenUp · ${formatChallengeDate(attempt.date)}` : "TenUp · Practice";
   const prompt = challenge ? "Think you can beat me?" : "Think you can get 10/10?";
-  const link = `${window.location.origin}${window.location.pathname}${challenge ? "?challenge=001" : ""}`;
-  return `${heading}\n\n${attempt.score}/10\n\n${rows}\n\n${prompt}\n${link}`;
+  const linkUrl = new URL(window.location.pathname, window.location.origin);
+  if (challenge && attempt.mode === "daily" && attempt.challengeId) linkUrl.searchParams.set("challenge", attempt.challengeId);
+  return `${heading}\n\n${attempt.score}/10\n\n${rows}\n\n${prompt}\n${linkUrl.toString()}`;
 }
 
 async function shareResult(challenge = false) {
@@ -666,7 +669,9 @@ async function shareResult(challenge = false) {
   const text = sharePayload(attempt, challenge);
   try {
     if (navigator.share) {
-      await navigator.share({ title: "TenUp results", text, url: `${window.location.origin}${window.location.pathname}${challenge ? "?challenge=001" : ""}` });
+      const shareUrl = new URL(window.location.pathname, window.location.origin);
+      if (challenge && attempt.mode === "daily" && attempt.challengeId) shareUrl.searchParams.set("challenge", attempt.challengeId);
+      await navigator.share({ title: "TenUp results", text, url: shareUrl.toString() });
       displayStatus(challenge ? "Challenge shared." : "Results shared.");
       return;
     }
@@ -725,7 +730,7 @@ function downloadResultCard(attempt) {
   context.moveTo(221, 79); context.lineTo(250, 48); context.lineTo(250, 66); context.moveTo(250, 48); context.lineTo(232, 48); context.stroke();
   context.fillStyle = "#D5C8EF";
   context.font = "700 19px Trebuchet MS, Arial, sans-serif";
-  context.fillText(attempt.mode === "daily" ? "DAILY SAMPLE · #001" : "PRACTICE ROUND", 70, 130);
+  context.fillText(attempt.mode === "daily" ? `DAILY TEN · ${formatChallengeDate(attempt.date).toUpperCase()}` : "PRACTICE ROUND", 70, 130);
   context.fillStyle = "#FFD447";
   context.font = "900 132px Trebuchet MS, Arial, sans-serif";
   context.fillText(`${attempt.score}/10`, 65, 288);
@@ -784,16 +789,37 @@ function toggleSound() {
   }
 }
 
-function handleAnswer(choice) {
+async function handleAnswer(choice) {
   const game = currentRoute === "game" ? activeGameFor(activeMode) : null;
-  if (!game || !Number.isInteger(choice) || choice < 0 || choice > 3 || game.answers[game.index] !== null) return;
+  if (answerPending || !game || !Number.isInteger(choice) || choice < 0 || choice > 3 || game.answers[game.index] !== null) return;
   const question = QUESTION_BY_ID.get(game.questionIds[game.index]);
   if (!question) return;
-  const optionIndex = game.optionOrders?.[game.index]?.[choice] ?? choice;
-  game.answers[game.index] = optionIndex;
-  saveState();
-  playSound(optionIndex === question.answer);
+  const choiceIndex = game.optionOrders?.[game.index]?.[choice] ?? choice;
+  answerPending = true;
+  gameMessage = "";
   render();
+  try {
+    const payload = await apiRequest("/api/game", {
+      method: "POST",
+      body: { action: "answer", mode: game.mode, sessionId: game.id, questionId: question.id, choiceIndex },
+    });
+    const answer = payload.answer;
+    const correctIndex = Number.isInteger(answer.correctIndex)
+      ? answer.correctIndex
+      : question.options.indexOf(answer.correctAnswer);
+    question.answer = correctIndex;
+    question.fact = answer.explanation || "";
+    question.sourceUrl = answer.sourceUrl || "";
+    question.isCorrect = answer.isCorrect;
+    game.answers[game.index] = answer.answerIndex;
+    playSound(answer.isCorrect);
+    if (answer.completed) await completeGame(game, payload.result);
+  } catch (error) {
+    gameMessage = error.message;
+  } finally {
+    answerPending = false;
+    if (currentRoute !== "results") render();
+  }
 }
 
 function handleClick(event) {
@@ -809,17 +835,14 @@ function handleClick(event) {
   }
   const action = target.dataset.action;
   if (action === "toggle-sound") toggleSound();
-  else if (action === "start-daily") startGame("daily");
-  else if (action === "start-practice") startGame("practice");
-  else if (action === "restart-practice") {
-    state.activeGames.practice = null;
-    saveState();
-    startGame("practice");
-  } else if (action === "continue-practice") {
+  else if (action === "start-daily") void startGame("daily");
+  else if (action === "start-practice") void startGame("practice");
+  else if (action === "restart-practice") void startGame("practice", true);
+  else if (action === "continue-practice") {
     activeMode = "practice";
     currentRoute = "game";
     render();
-  } else if (action === "answer") handleAnswer(Number(target.dataset.answer));
+  } else if (action === "answer") void handleAnswer(Number(target.dataset.answer));
   else if (action === "next-question") {
     const game = activeGameFor(activeMode);
     if (!game) return;
@@ -851,21 +874,38 @@ function handleAnswerKeys(event) {
 }
 
 function initialise() {
-  if (!validateChallenge(DAILY_ORDER)) throw new Error("The TenUp daily round must use ten unique categories and the required difficulty distribution.");
   document.addEventListener("click", handleClick);
   document.addEventListener("keydown", handleAnswerKeys);
-  if (state.activeGames.daily && state.activeGames.daily.date !== todayKey()) state.activeGames.daily = null;
-  saveState();
-  const url = new URL(window.location.href);
-  if (url.searchParams.has("challenge")) currentRoute = "home";
-  else if (todayDailyGame()) {
-    activeMode = "daily";
-    currentRoute = "game";
-  } else if (state.activeGames.practice) {
-    activeMode = "practice";
-    currentRoute = "practice";
-  }
   render();
+  const challengeId = new URL(window.location.href).searchParams.get("challenge");
+  const snapshotUrl = challengeId ? `/api/game?view=rankings&challenge=${encodeURIComponent(challengeId)}` : "/api/game?view=rankings";
+  apiRequest(snapshotUrl)
+    .then(async (snapshot) => {
+      applySnapshot(snapshot);
+      apiLoading = false;
+      apiError = "";
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has("challenge") && state.activeGames.daily?.status === "completed") {
+        activeMode = "daily";
+        await openResult("daily", state.activeGames.daily.id, null, state.activeGames.daily.challengeId);
+      } else if (!url.searchParams.has("challenge") && state.activeGames.daily) {
+        activeMode = "daily";
+        currentRoute = "game";
+      } else if (!url.searchParams.has("challenge") && state.activeGames.practice) {
+        activeMode = "practice";
+        currentRoute = "practice";
+      } else {
+        currentRoute = "home";
+      }
+    })
+    .catch((error) => {
+      apiError = error.message;
+      currentRoute = "home";
+    })
+    .finally(() => {
+      apiLoading = false;
+      render();
+    });
 }
 
 initialise();
