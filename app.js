@@ -681,9 +681,12 @@ function sharePayload(attempt, challenge = false) {
   const rows = `${squares.slice(0, 5).join("")}${squares.length > 5 ? `\n${squares.slice(5).join("")}` : ""}`;
   const heading = attempt.mode === "daily" ? `TenUp · ${formatChallengeDate(attempt.date)}` : "TenUp · Practice";
   const prompt = challenge ? "Think you can beat me?" : "Think you can get 10/10?";
-  const linkUrl = new URL(window.location.pathname, window.location.origin);
+  const linkUrl = new URL("/", window.location.origin);
+  linkUrl.searchParams.set("utm_source", "player_share");
+  linkUrl.searchParams.set("utm_medium", "referral");
+  linkUrl.searchParams.set("utm_campaign", challenge ? "friend_challenge" : "daily_results");
   if (challenge && attempt.mode === "daily" && attempt.challengeId) linkUrl.searchParams.set("challenge", attempt.challengeId);
-  return `${heading}\n\n${attempt.score}/10\n\n${rows}\n\n${prompt}\n${linkUrl.toString()}`;
+  return `${heading}\n\n${attempt.score}/10${Number.isFinite(attempt.durationSeconds) ? ` · ${formatDuration(attempt.durationSeconds)}` : ""}\n\n${rows}\n\n${prompt}\n${linkUrl.toString()}`;
 }
 
 async function copyText(text) {
