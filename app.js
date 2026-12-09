@@ -52,9 +52,11 @@ function makeEmptyState() {
 }
 
 let state = makeEmptyState();
+try { state.soundEnabled = localStorage.getItem("tenup-sound") === "true"; } catch {}
 
 function saveState() {
-  // Scores and game progress are persisted by the server, not browser storage.
+  // Only preferences are local; scores are persisted on the server.
+  try { localStorage.setItem("tenup-sound", String(state.soundEnabled)); } catch {}
 }
 
 function categoryById(id) {
@@ -107,23 +109,23 @@ function calculateStreaks() {
   const days = completedDays();
   if (!days.length) return { current: 0, longest: 0 };
   const daySet = new Set(days);
-  const today = new Date(`${todayKey()}T12:00:00`);
+  const today = new Date(`${todayKey()}T12:00:00Z`);
   const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
   let current = 0;
-  const lastActive = daySet.has(todayKey(today)) ? today : daySet.has(todayKey(yesterday)) ? yesterday : null;
+  const lastActive = daySet.has(today.toISOString().slice(0,10)) ? today : daySet.has(yesterday.toISOString().slice(0,10)) ? yesterday : null;
   if (lastActive) {
     const cursor = new Date(lastActive);
-    while (daySet.has(todayKey(cursor))) {
+    while (daySet.has(cursor.toISOString().slice(0,10))) {
       current += 1;
-      cursor.setDate(cursor.getDate() - 1);
+      cursor.setUTCDate(cursor.getUTCDate() - 1);
     }
   }
   let longest = 0;
   let run = 0;
   let previous = null;
   for (const day of days) {
-    const date = new Date(`${day}T12:00:00`);
+    const date = new Date(`${day}T12:00:00Z`);
     if (previous) {
       const difference = Math.round((date - previous) / 86400000);
       run = difference === 1 ? run + 1 : 1;
@@ -299,6 +301,7 @@ async function openResult(mode, resultId, suppliedResult = null, challengeId = n
     render(attempt.id);
   } catch (error) {
     apiError = error.message;
+    gameMessage = error.message;
     render();
   }
 }
@@ -318,6 +321,8 @@ async function startGame(mode, restart = false) {
     render();
     return;
   }
+  const practiceCategory = document.querySelector("#practice-category")?.value || null;
+  const practiceDifficulty = document.querySelector("#practice-difficulty")?.value || null;
   answerPending = true;
   gameMessage = "";
   apiError = "";
@@ -326,7 +331,7 @@ async function startGame(mode, restart = false) {
     const challengeId = mode === "daily" ? new URL(window.location.href).searchParams.get("challenge") : null;
     const payload = await apiRequest("/api/game", {
       method: "POST",
-      body: { action: mode === "daily" ? "start-daily" : "start-practice", ...(challengeId ? { challengeId } : {}) },
+      body: { action: mode === "daily" ? "start-daily" : "start-practice", ...(challengeId ? { challengeId } : {}), ...(mode === "practice" ? {category: practiceCategory, difficulty: practiceDifficulty} : {}) },
     });
     const game = mode === "daily" ? gameFromDaily(payload.dailyChallenge, payload.dailyState) : gameFromPractice(payload.practiceState);
     if (!game) throw new Error("The game could not be started. Please try again.");
@@ -378,7 +383,7 @@ function renderHome() {
       ${apiError && !apiLoading ? '<button class="action-button" type="button" data-action="retry-connection">Retry connection</button>' : ""}
     </div>
     <section aria-labelledby="category-heading">
-      <div class="section-heading"><h2 id="category-heading">Ten rounds. One big finish.</h2><p>Pick your kind of trivia</p></div>
+      <div class="section-heading"><h2 id="category-heading">Ten categories. One big finish.</h2><p>One question from each subject</p></div>
       <div class="category-grid">${CATEGORIES.map((category, index) => `<article class="category-tile" style="--category:${category.color}">${iconMarkup(category)}<div><div class="category-name">${category.name}</div><div class="category-round">Round ${String(index + 1).padStart(2, "0")}</div></div></article>`).join("")}</div>
     </section>
     <p class="page-footer">Daily progress and scores are verified and saved on the server. Practice remains separate from your daily streak.</p>
@@ -596,7 +601,7 @@ function renderStats() {
 
 function renderPractice() {
   const game = activeGameFor("practice");
-  return `<section class="page" aria-labelledby="practice-title"><div class="page-intro"><div class="section-kicker">No streak pressure</div><h1 class="screen-title" id="practice-title">Practice</h1><p>Take another run through verified questions. Practice won’t affect your daily streak.</p></div><div class="panel practice-actions"><button class="play-button" type="button" data-action="${game ? "continue-practice" : "start-practice"}" ${apiLoading ? "disabled" : ""}>${logoArrow()}<span>${game ? "Continue practice" : "Start a practice round"}</span></button><div class="practice-callout">Your answers and progress are saved on the server.</div>${game ? '<button class="action-button review-button" type="button" data-action="restart-practice">Start a fresh practice round</button>' : ""}${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : ""}</div></section>`;
+  return `<section class="page" aria-labelledby="practice-title"><div class="page-intro"><div class="section-kicker">No streak pressure</div><h1 class="screen-title" id="practice-title">Practice</h1><p>Take another run through verified questions. Practice won’t affect your daily streak.</p></div><div class="panel practice-actions"><label for="practice-category">Category for new rounds</label><select id="practice-category"><option value="">All categories</option>${CATEGORIES.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}</select><label for="practice-difficulty">Difficulty</label><select id="practice-difficulty"><option value="">Mixed difficulty</option>${["easy","medium","hard","expert"].map(d=>`<option value="${d}">${d[0].toUpperCase()+d.slice(1)}</option>`).join("")}</select><button class="play-button" type="button" data-action="${game ? "continue-practice" : "start-practice"}" ${apiLoading ? "disabled" : ""}>${logoArrow()}<span>${game ? "Continue practice" : "Start a practice round"}</span></button><div class="practice-callout">Your answers and progress are saved on the server.</div>${game ? '<button class="action-button review-button" type="button" data-action="restart-practice">Start a fresh practice round</button>' : ""}${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : ""}</div></section>`;
 }
 
 function renderRankings() {
@@ -815,7 +820,7 @@ async function handleAnswer(choice) {
     question.isCorrect = answer.isCorrect;
     game.answers[game.index] = answer.answerIndex;
     playSound(answer.isCorrect);
-    if (answer.completed) game.status = "completed";
+    if (answer.completed) { game.status = "completed"; game.completedResult = payload.result; }
   } catch (error) {
     gameMessage = error.message;
   } finally {
@@ -851,7 +856,7 @@ function handleClick(event) {
     const game = activeGameFor(activeMode);
     if (!game) return;
     const nextIndex = findNextQuestion(game.answers, game.index);
-    if (nextIndex === -1) completeGame(game);
+    if (nextIndex === -1) completeGame(game, game.completedResult);
     else {
       game.index = nextIndex;
       saveState();
