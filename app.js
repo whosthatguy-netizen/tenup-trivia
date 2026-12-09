@@ -330,8 +330,6 @@ async function startGame(mode, restart = false) {
     render();
     return;
   }
-  const practiceCategory = document.querySelector("#practice-category")?.value || null;
-  const practiceDifficulty = document.querySelector("#practice-difficulty")?.value || null;
   answerPending = true;
   gameMessage = "";
   apiError = "";
@@ -340,7 +338,7 @@ async function startGame(mode, restart = false) {
     const challengeId = mode === "daily" ? new URL(window.location.href).searchParams.get("challenge") : null;
     const payload = await apiRequest("/api/game", {
       method: "POST",
-      body: { action: mode === "daily" ? "start-daily" : "start-practice", ...(challengeId ? { challengeId } : {}), ...(mode === "practice" ? {category: practiceCategory, difficulty: practiceDifficulty} : {}) },
+      body: { action: mode === "daily" ? "start-daily" : "start-practice", ...(challengeId ? { challengeId } : {}) },
     });
     const game = mode === "daily" ? gameFromDaily(payload.dailyChallenge, payload.dailyState) : gameFromPractice(payload.practiceState);
     if (!game) throw new Error("The game could not be started. Please try again.");
@@ -350,7 +348,7 @@ async function startGame(mode, restart = false) {
     currentRoute = "game";
     if (game.status === "completed") return openResult(mode, game.id, null, game.challengeId);
   } catch (error) {
-    apiError = error.message;
+    apiError = mode === "practice" && /no_verified_questions_for_filter|no verified questions|no questions/i.test(error.message) ? "Yesterday’s challenge is not available yet. Check back tomorrow." : error.message;
   } finally {
     answerPending = false;
     render();
@@ -612,7 +610,7 @@ function renderStats() {
 
 function renderPractice() {
   const game = activeGameFor("practice");
-  return `<section class="page" aria-labelledby="practice-title"><div class="page-intro"><div class="section-kicker">No streak pressure</div><h1 class="screen-title" id="practice-title">Practice</h1><p>Take another run through verified questions. Practice won’t affect your daily streak.</p></div><div class="panel practice-actions"><label for="practice-category">Category for new rounds</label><select id="practice-category"><option value="">All categories</option>${CATEGORIES.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("")}</select><label for="practice-difficulty">Difficulty</label><select id="practice-difficulty"><option value="">Mixed difficulty</option>${["easy","medium","hard","expert"].map(d=>`<option value="${d}">${d[0].toUpperCase()+d.slice(1)}</option>`).join("")}</select><button class="play-button" type="button" data-action="${game ? "continue-practice" : "start-practice"}" ${apiLoading ? "disabled" : ""}>${logoArrow()}<span>${game ? "Continue practice" : "Start a practice round"}</span></button><div class="practice-callout">Your answers and progress are saved on the server.</div>${game ? '<button class="action-button review-button" type="button" data-action="restart-practice">Start a fresh practice round</button>' : ""}${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : ""}</div></section>`;
+  return `<section class="page" aria-labelledby="practice-title"><div class="page-intro"><div class="section-kicker">No streak pressure</div><h1 class="screen-title" id="practice-title">Replay Yesterday’s Challenge</h1><p>Play the previous day’s 10 questions, with the same facts and explanations. Practice won’t affect your daily streak.</p></div><div class="panel practice-actions"><button class="play-button" type="button" data-action="${game ? "continue-practice" : "start-practice"}" ${apiLoading ? "disabled" : ""}>${logoArrow()}<span>${game ? "Continue practice" : "Replay yesterday’s Ten"}</span></button><div class="practice-callout">A new replay becomes available at midnight Eastern time. If yesterday’s challenge is unavailable, check back tomorrow.</div>${game ? '<button class="action-button review-button" type="button" data-action="restart-practice">Restart yesterday’s Ten</button>' : ""}${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : ""}</div></section>`;
 }
 
 function renderRankings() {
