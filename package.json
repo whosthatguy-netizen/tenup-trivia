@@ -1,9 +1,13 @@
 {
   "scripts": {
+    "build:analytics": "esbuild node_modules/@vercel/analytics/dist/index.mjs --bundle --format=esm --outfile=vercel-analytics.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "@vercel/analytics": "^2.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

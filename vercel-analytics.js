@@ -1,4 +1,4 @@
-// src/queue.ts
+// node_modules/@vercel/analytics/dist/index.mjs
 var initQueue = () => {
   if (window.va) return;
   window.va = function a(...params) {
@@ -6,18 +6,14 @@ var initQueue = () => {
     window.vaq.push(params);
   };
 };
-
-// package.json
 var name = "@vercel/analytics";
 var version = "2.0.1";
-
-// src/utils.ts
 function isBrowser() {
   return typeof window !== "undefined";
 }
 function detectEnvironment() {
   try {
-    const env = process.env.NODE_ENV;
+    const env = "development";
     if (env === "development" || env === "test") {
       return "development";
     }
@@ -162,8 +158,6 @@ function loadProps(explicitProps, confString) {
 function makeAbsolute(url) {
   return url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/") ? url : `/${url}`;
 }
-
-// src/generic.ts
 function inject(props = {
   debug: true
 }, confString) {
@@ -238,4 +232,3 @@ export {
   pageview,
   track
 };
-//# sourceMappingURL=index.mjs.map
