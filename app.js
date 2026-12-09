@@ -20,7 +20,6 @@ const screen = document.querySelector("#app");
 let currentRoute = "home";
 let activeMode = "daily";
 let reviewOpen = false;
-let audioContext = null;
 let apiLoading = true;
 let apiError = "";
 let gameMessage = "";
@@ -51,15 +50,13 @@ function findNextQuestion(answers, after = -1) {
 }
 
 function makeEmptyState() {
-  return { attempts: [], activeGames: { daily: null, practice: null }, lastResult: null, soundEnabled: false };
+  return { attempts: [], activeGames: { daily: null, practice: null }, lastResult: null };
 }
 
 let state = makeEmptyState();
-try { state.soundEnabled = localStorage.getItem("tenup-sound") === "true"; } catch {}
 
 function saveState() {
-  // Only preferences are local; scores are persisted on the server.
-  try { localStorage.setItem("tenup-sound", String(state.soundEnabled)); } catch {}
+  // Game progress is persisted on the server.
 }
 
 function categoryById(id) {
@@ -674,38 +671,9 @@ function render(attemptId) {
     screen.innerHTML = renderResults(attempt);
     if (attempt?.score === 10) createConfetti();
   }
-  updateSoundToggle();
 }
 
-function updateSoundToggle() {
-  const button = document.querySelector("[data-action='toggle-sound']");
-  if (!button) return;
-  button.setAttribute("aria-pressed", String(state.soundEnabled));
-  button.setAttribute("aria-label", state.soundEnabled ? "Turn sound off" : "Turn sound on");
-  button.querySelector("span").textContent = state.soundEnabled ? "Sound on" : "Sound off";
-}
 
-function playSound(isCorrect) {
-  if (!state.soundEnabled) return;
-  try {
-    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextConstructor) return;
-    audioContext ||= new AudioContextConstructor();
-    if (audioContext.state === "suspended") audioContext.resume();
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(isCorrect ? 660 : 220, audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(isCorrect ? 880 : 165, audioContext.currentTime + 0.12);
-    gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.075, audioContext.currentTime + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.18);
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-    oscillator.start();
-    oscillator.stop(audioContext.currentTime + 0.19);
-  } catch {}
-}
 
 function displayStatus(message) {
   const status = document.querySelector("#share-status");
@@ -787,20 +755,6 @@ async function shareResult(challenge = false) {
   await copyResult(challenge);
 }
 
-function toggleSound() {
-  state.soundEnabled = !state.soundEnabled;
-  saveState();
-  updateSoundToggle();
-  if (state.soundEnabled) {
-    try {
-      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextConstructor) {
-        audioContext ||= new AudioContextConstructor();
-        if (audioContext.state === "suspended") audioContext.resume();
-      }
-    } catch {}
-  }
-}
 
 async function handleAnswer(choice) {
   const game = currentRoute === "game" ? activeGameFor(activeMode) : null;
@@ -827,7 +781,6 @@ async function handleAnswer(choice) {
     question.sourceUrl = answer.sourceUrl || "";
     question.isCorrect = answer.isCorrect;
     game.answers[game.index] = answer.answerIndex;
-    playSound(answer.isCorrect);
     if (answer.completed) { game.status = "completed"; game.completedResult = payload.result; }
   } catch (error) {
     gameMessage = error.message;
@@ -840,7 +793,7 @@ async function handleAnswer(choice) {
 function handleClick(event) {
   const target = event.target.closest("[data-action], [data-route]");
   if (!target) return;
-  if ((answerPending || apiLoading) && target.dataset.action !== "toggle-sound") return;
+  if (answerPending || apiLoading) return;
   if (target.dataset.route) {
     currentRoute = target.dataset.route;
     reviewOpen = false;
@@ -851,7 +804,6 @@ function handleClick(event) {
   }
   const action = target.dataset.action;
   if (action === "retry-connection") void loadSnapshot();
-  else if (action === "toggle-sound") toggleSound();
   else if (action === "start-daily") void startGame("daily");
   else if (action === "start-practice") void startGame("practice");
   else if (action === "restart-practice") void startGame("practice", true);
