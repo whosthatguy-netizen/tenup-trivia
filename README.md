@@ -1,16 +1,11 @@
 # TenUp
 
-TenUp is a lightweight, static trivia game served directly from `index.html`, `styles.css`, and `app.js`.
+Mobile-first daily trivia, with server-validated answers, anonymous signed-cookie sessions, daily streaks, practice and rankings. Vercel serves the static frontend and Node API; Supabase stores game data.
 
-## What works
+## Setup
 
-- Ten-question rounds across ten unique categories, with a 3 easy / 4 medium / 2 hard / 1 expert progression.
-- Daily sample challenge and shuffled practice rounds, answer feedback, scoring, resumable progress, and answer review.
-- Browser-local results, score history, streaks, weekly activity, category accuracy, and achievements.
-- Native text sharing with clipboard fallback, downloadable result-card PNG, optional user-enabled sound, and mobile navigation.
+Use Node 22 or newer. Run `npm ci` and `npm test`. Configure SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, TENUP_PLAYER_COOKIE_SECRET (at least 32 characters), and CRON_SECRET in Vercel. Never expose service credentials to the browser. The database must already have the TenUp tables and RPCs referenced by api/game.js and api/_lib/server.js; the migration is not present in this repository. Verify these against the existing Supabase project before launch. The Vercel cron calls the authenticated daily challenge endpoint at 10:00 UTC and requests a rolling 90-day schedule. Populate sufficient reviewed questions before enabling public play.
 
-## Important limitations
+## Launch checks
 
-The question set is a sample and has not been independently fact-checked. The daily round is not scheduled or rotated. Progress is saved only in the current browser. Rankings are intentionally informational rather than simulated: there is no server-side score verification, account system, or shared player database. Browser-stored scores must not be treated as secure or competitive.
-
-No package installation or build step is required; the project is a static site.
+Check daily challenge has exactly ten unique categories and 3 easy, 4 medium, 2 hard, 1 expert; verify no unanswered answer keys appear in public responses. Complete a daily and practice round, reload midway, reject duplicate answers, verify scoring and result review, check rankings, verify a future challenge is not exposed and test cron authorization. Anonymous cookie profiles are not cross-device accounts; rankings do not guarantee one identity per person.

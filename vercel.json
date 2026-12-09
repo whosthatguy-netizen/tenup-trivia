@@ -1,1 +1,10 @@
-{"cleanUrls":true,"trailingSlash":false}
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "crons": [
+    {
+      "path": "/api/cron/daily-challenge",
+      "schedule": "0 10 * * *"
+    }
+  ]
+}

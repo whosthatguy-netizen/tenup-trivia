@@ -305,6 +305,7 @@ async function openResult(mode, resultId, suppliedResult = null, challengeId = n
 
 async function startGame(mode, restart = false) {
   const existing = activeGameFor(mode);
+  if (answerPending) return;
   if (existing && !restart) {
     if (existing.status === "completed") return openResult(mode, existing.id, null, existing.challengeId);
     activeMode = mode;
@@ -374,6 +375,7 @@ function renderHome() {
       <button class="play-button" type="button" data-action="start-daily" ${apiLoading || !currentChallenge ? "disabled" : ""}>${logoArrow()}<span>${buttonLabel}</span></button>
       <p class="hero-meta">Free to play <span>·</span> No sign-up <span>·</span> 3 minutes</p>
       <p class="storage-note" role="status">${storageMessage}</p>
+      ${apiError && !apiLoading ? '<button class="action-button" type="button" data-action="retry-connection">Retry connection</button>' : ""}
     </div>
     <section aria-labelledby="category-heading">
       <div class="section-heading"><h2 id="category-heading">Ten rounds. One big finish.</h2><p>Pick your kind of trivia</p></div>
@@ -412,7 +414,7 @@ function renderGame() {
     if (locked && optionIndex === question.answer) stateClass = "is-correct";
     else if (locked && optionIndex === selected && selected !== question.answer) stateClass = "is-wrong";
     else if (locked) stateClass = "is-muted";
-    return `<button class="answer-button ${stateClass}" type="button" data-action="answer" data-answer="${choiceIndex}" ${locked ? "disabled" : ""} aria-pressed="${selected === optionIndex}"><span class="answer-letter">${String.fromCharCode(65 + choiceIndex)}</span><span>${escapeHtml(question.options[optionIndex])}</span></button>`;
+    return `<button class="answer-button ${stateClass}" type="button" data-action="answer" data-answer="${choiceIndex}" ${locked || answerPending ? "disabled" : ""} aria-pressed="${selected === optionIndex}"><span class="answer-letter">${String.fromCharCode(65 + choiceIndex)}</span><span>${escapeHtml(question.options[optionIndex])}</span></button>`;
   }).join("");
   const feedback = locked ? `<div class="feedback" role="status"><div class="feedback-head ${selected === question.answer ? "is-correct" : "is-wrong"}">${selected === question.answer ? "Correct. Nice one." : `Not quite. The answer is ${escapeHtml(question.options[question.answer])}.`}</div><p>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)}</p></div><button class="next-button" type="button" data-action="next-question">${isLast ? "See your results" : "Next question"} <span aria-hidden="true">→</span></button>` : "";
   const modeLabel = game.mode === "daily" ? "TODAY’S DAILY TEN" : "PRACTICE ROUND";
@@ -813,7 +815,7 @@ async function handleAnswer(choice) {
     question.isCorrect = answer.isCorrect;
     game.answers[game.index] = answer.answerIndex;
     playSound(answer.isCorrect);
-    if (answer.completed) await completeGame(game, payload.result);
+    if (answer.completed) game.status = "completed";
   } catch (error) {
     gameMessage = error.message;
   } finally {
@@ -825,6 +827,7 @@ async function handleAnswer(choice) {
 function handleClick(event) {
   const target = event.target.closest("[data-action], [data-route]");
   if (!target) return;
+  if (answerPending && target.dataset.action !== "toggle-sound") return;
   if (target.dataset.route) {
     currentRoute = target.dataset.route;
     reviewOpen = false;
@@ -834,7 +837,8 @@ function handleClick(event) {
     return;
   }
   const action = target.dataset.action;
-  if (action === "toggle-sound") toggleSound();
+  if (action === "retry-connection") void loadSnapshot();
+  else if (action === "toggle-sound") toggleSound();
   else if (action === "start-daily") void startGame("daily");
   else if (action === "start-practice") void startGame("practice");
   else if (action === "restart-practice") void startGame("practice", true);
@@ -877,9 +881,16 @@ function initialise() {
   document.addEventListener("click", handleClick);
   document.addEventListener("keydown", handleAnswerKeys);
   render();
+  void loadSnapshot();
+}
+
+function loadSnapshot() {
+  apiLoading = true;
+  apiError = "";
+  render();
   const challengeId = new URL(window.location.href).searchParams.get("challenge");
   const snapshotUrl = challengeId ? `/api/game?view=rankings&challenge=${encodeURIComponent(challengeId)}` : "/api/game?view=rankings";
-  apiRequest(snapshotUrl)
+  return apiRequest(snapshotUrl)
     .then(async (snapshot) => {
       applySnapshot(snapshot);
       apiLoading = false;
