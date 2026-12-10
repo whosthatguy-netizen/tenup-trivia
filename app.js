@@ -396,7 +396,7 @@ function renderHome() {
       <div class="section-heading"><h2 id="category-heading">Ten categories. One big finish.</h2><p>One question from each subject</p></div>
       <div class="category-grid">${CATEGORIES.map((category, index) => `<article class="category-tile" style="--category:${category.color}">${iconMarkup(category)}<div><div class="category-name">${category.name}</div><div class="category-round">Round ${String(index + 1).padStart(2, "0")}</div></div></article>`).join("")}</div>
     </section>
-    <p class="page-footer">Daily progress and scores are verified and saved on the server. Practice remains separate from your daily streak.</p>
+    <section class="home-explore" aria-labelledby="explore-title"><h2 id="explore-title">Explore free trivia</h2><p>Play a bonus quiz or host your own trivia night. These games are separate from today's rankings.</p><div class="explore-grid"><a href="/trivia">Browse all quizzes</a><a href="/solar-system-quiz">Solar system quiz</a><a href="/us-constitution-quiz">US Constitution quiz</a><a href="/trivia-night">Printable trivia night</a></div></section><p class="page-footer">Daily progress and scores are verified and saved on the server. Practice remains separate from your daily streak.</p>
   </section>`;
 }
 
