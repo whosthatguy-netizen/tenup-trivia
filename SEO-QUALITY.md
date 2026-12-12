@@ -11,3 +11,6 @@
 - [ ] Validate search demand and build first 50 distinct quizzes.
 - [ ] Audit print/embed features, privacy, ad placement, indexing and performance.
 - [ ] Verify production smoke tests before release.
+
+- [x] Add regression coverage for ten-question rounds, numbered headings, exact normalized prompt duplicates and internal static links.
+- [ ] Execute the added regression checks on a complete checkout; resolve any failures before release. Exact duplicate checks do not establish semantic uniqueness.
