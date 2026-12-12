@@ -4,7 +4,9 @@
 - [x] Geography and science expanded to ten questions (semantic duplicates and source accuracy still require review).
 - [x] Improve library heading, description, navigation and specialist quiz discovery.
 - [ ] Run new structural tests against full checkout; resolve findings.
-- [ ] Replace overlapping general knowledge questions; expand movie and sports rounds.
+- [x] Replace overlapping general knowledge questions; expand movie and sports rounds to ten questions.
+- [x] Replace the repeated Athens Olympics question on the history page.
+- [ ] Review new source URLs and claims individually; audit thematic overlap and source depth.
 - [ ] Audit source claims, all pages, accessibility and mobile gameplay.
 - [ ] Validate search demand and build first 50 distinct quizzes.
 - [ ] Audit print/embed features, privacy, ad placement, indexing and performance.
