@@ -16,9 +16,11 @@ test('sitemap URLs resolve to static pages',()=>{for(const m of read('sitemap.xm
 
 test('each bonus round has exactly ten questions and no repeated prompts',()=>{
  const seen=new Map();
+ let rounds=0;
  for(const file of pages){
   const html=read(file);
   if(!html.includes('data-quiz-score'))continue;
+  rounds++;
   const sections=[...html.matchAll(/<section\b[^>]*\bdata-question\b[^>]*>([\s\S]*?)<\/section>/g)];
   assert.equal(sections.length,10,file+' question count');
   for(const [i,q] of sections.entries()){
@@ -29,8 +31,12 @@ test('each bonus round has exactly ten questions and no repeated prompts',()=>{
    assert.ok(!seen.has(key),file+' repeats '+seen.get(key)+': '+heading);
    seen.set(key,file);
    assert.match(q[0],/data-correct="[0-3]"/,file+' missing answer index');
+   assert.equal([...q[0].matchAll(/data-choice="[0-3]"/g)].length,4,file+' missing choices');
+   assert.match(q[0],/<details\b/,file+' missing explanation');
   }
  }
+ assert.ok(rounds>=12,'Existing twelve bonus rounds must not disappear');
+ assert.equal(seen.size,rounds*10,'Every bonus question must be counted');
 });
 test('internal static navigation resolves',()=>{
  for(const file of pages){
