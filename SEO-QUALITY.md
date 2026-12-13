@@ -1,0 +1,29 @@
+# TenUp SEO quality release checklist
+
+- [x] Existing daily and bonus games separated; prior scoring/replay update retained.
+- [x] Geography and science expanded to ten questions (semantic duplicates and source accuracy still require review).
+- [x] Improve library heading, description, navigation and specialist quiz discovery.
+- [ ] Run new structural tests against full checkout; resolve findings.
+- [x] Replace overlapping general knowledge questions; expand movie and sports rounds to ten questions.
+- [x] Replace the repeated Athens Olympics question on the history page.
+- [ ] Review new source URLs and claims individually; audit thematic overlap and source depth.
+- [ ] Audit source claims, all pages, accessibility and mobile gameplay.
+- [ ] Validate search demand and build first 50 distinct quizzes.
+- [ ] Audit print/embed features, privacy, ad placement, indexing and performance.
+- [ ] Verify production smoke tests before release.
+
+- [x] Add regression coverage for ten-question rounds, numbered headings, exact normalized prompt duplicates and internal static links.
+- [ ] Execute the added regression checks on a complete checkout; resolve any failures before release. Exact duplicate checks do not establish semantic uniqueness.
+
+- [x] Focus the opened answer explanation summary after each answer, including the final answer; replay restores first-choice focus. This supersedes automatic next-question focus.
+- [ ] Verify focus behavior with keyboard and screen reader in a real browser; ensure explanation remains accessible.
+
+- [x] Solar system Q2: replace redundant orbital-order prompt with Uranus axial tilt; NASA Uranus facts reviewed, branch readback and ten answer mappings checked. Remaining solar questions and cross-library semantic review still open.
+
+- [x] Solar Q3/Q5/Q7: verified NASA Jupiter and Neptune fact pages; improved explanations and replaced gas-giant classification overlap with rotation-period question. All ten answer mappings, unique choices, question order and source presence passed targeted checks after branch readback. Full checkout tests and remaining semantic overlap still open.
+
+- [x] Solar Q4: reviewed NASA Ceres reference and expanded explanation. Q10 replaced asteroid-belt overlap with Venus surface-temperature question, using NASA Venus facts. Ten answer mappings, distinct choices, order and source presence passed targeted checks; committed HTML readback matched. Full regression and cross-library review remain open.
+
+- [x] Solar Q10: replace Venus heat fact overlapping science Q1 with Titan atmosphere question; NASA Titan facts reviewed. Ten question numbering, four distinct choices, answer mappings and source presence checked before commit and after readback. Full semantic review and browser tests remain open.
+
+- [x] Harden structural regression against missing bonus rounds, missing choices and missing explanation markup. Equivalent targeted checks against all 12 branch quiz files passed: 120 distinct normalized prompts, sequential headings, answer indices, four choice markers and explanation containers. Node full-checkout suite and semantic/source verification remain open.
