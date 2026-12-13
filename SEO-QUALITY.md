@@ -21,3 +21,5 @@
 - [x] Solar system Q2: replace redundant orbital-order prompt with Uranus axial tilt; NASA Uranus facts reviewed, branch readback and ten answer mappings checked. Remaining solar questions and cross-library semantic review still open.
 
 - [x] Solar Q3/Q5/Q7: verified NASA Jupiter and Neptune fact pages; improved explanations and replaced gas-giant classification overlap with rotation-period question. All ten answer mappings, unique choices, question order and source presence passed targeted checks after branch readback. Full checkout tests and remaining semantic overlap still open.
+
+- [x] Solar Q4: reviewed NASA Ceres reference and expanded explanation. Q10 replaced asteroid-belt overlap with Venus surface-temperature question, using NASA Venus facts. Ten answer mappings, distinct choices, order and source presence passed targeted checks; committed HTML readback matched. Full regression and cross-library review remain open.
