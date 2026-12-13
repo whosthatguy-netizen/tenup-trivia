@@ -23,3 +23,5 @@
 - [x] Solar Q3/Q5/Q7: verified NASA Jupiter and Neptune fact pages; improved explanations and replaced gas-giant classification overlap with rotation-period question. All ten answer mappings, unique choices, question order and source presence passed targeted checks after branch readback. Full checkout tests and remaining semantic overlap still open.
 
 - [x] Solar Q4: reviewed NASA Ceres reference and expanded explanation. Q10 replaced asteroid-belt overlap with Venus surface-temperature question, using NASA Venus facts. Ten answer mappings, distinct choices, order and source presence passed targeted checks; committed HTML readback matched. Full regression and cross-library review remain open.
+
+- [x] Solar Q10: replace Venus heat fact overlapping science Q1 with Titan atmosphere question; NASA Titan facts reviewed. Ten question numbering, four distinct choices, answer mappings and source presence checked before commit and after readback. Full semantic review and browser tests remain open.
