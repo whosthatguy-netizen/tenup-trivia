@@ -15,5 +15,5 @@
 - [x] Add regression coverage for ten-question rounds, numbered headings, exact normalized prompt duplicates and internal static links.
 - [ ] Execute the added regression checks on a complete checkout; resolve any failures before release. Exact duplicate checks do not establish semantic uniqueness.
 
-- [x] Move keyboard focus to the next unanswered bonus question or completion heading after answering; replay restores first-choice focus.
+- [x] Focus the opened answer explanation summary after each answer, including the final answer; replay restores first-choice focus. This supersedes automatic next-question focus.
 - [ ] Verify focus behavior with keyboard and screen reader in a real browser; ensure explanation remains accessible.
