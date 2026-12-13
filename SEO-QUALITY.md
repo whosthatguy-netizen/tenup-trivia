@@ -19,3 +19,5 @@
 - [ ] Verify focus behavior with keyboard and screen reader in a real browser; ensure explanation remains accessible.
 
 - [x] Solar system Q2: replace redundant orbital-order prompt with Uranus axial tilt; NASA Uranus facts reviewed, branch readback and ten answer mappings checked. Remaining solar questions and cross-library semantic review still open.
+
+- [x] Solar Q3/Q5/Q7: verified NASA Jupiter and Neptune fact pages; improved explanations and replaced gas-giant classification overlap with rotation-period question. All ten answer mappings, unique choices, question order and source presence passed targeted checks after branch readback. Full checkout tests and remaining semantic overlap still open.
