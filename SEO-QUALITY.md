@@ -17,3 +17,5 @@
 
 - [x] Focus the opened answer explanation summary after each answer, including the final answer; replay restores first-choice focus. This supersedes automatic next-question focus.
 - [ ] Verify focus behavior with keyboard and screen reader in a real browser; ensure explanation remains accessible.
+
+- [x] Solar system Q2: replace redundant orbital-order prompt with Uranus axial tilt; NASA Uranus facts reviewed, branch readback and ten answer mappings checked. Remaining solar questions and cross-library semantic review still open.
