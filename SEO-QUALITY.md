@@ -37,3 +37,5 @@
 - [x] 2026-12-15: Geography Q8 clarified atmospheric momentum transfer and replaced implausible distractors with distinct ocean-driving mechanisms; reviewed NOAA https://oceanservice.noaa.gov/facts/current.html and https://oceanservice.noaa.gov/education/tutorial_currents/04currents3.html. Ten sections, sequential headings and four unique choices per section checked; full regression pending.
 
 - [x] 2026-12-15: Geography Q7 replaced overlapping water inventory question with coastal estuary identification; NOAA https://oceanservice.noaa.gov/facts/estuary.html reviewed, including freshwater exceptions. Ten numbered sections, four distinct options, answer mapping and source presence validated; exact committed readback passed. Full suite and cross-library semantic review remain open.
+
+- [x] 2026-12-15: Geography Q6 replaced overlapping ocean coverage statistic with Hawaiian archipelago question; NOAA https://oceanservice.noaa.gov/facts/archipelago.html reviewed. Ten sequential sections, distinct options, matching answer keys and source links checked; exact readback passed. Full cross-library semantic audit and regression suite remain pending.
