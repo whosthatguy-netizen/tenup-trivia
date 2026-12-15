@@ -31,3 +31,5 @@
 - [x] 2026-12-15: Solar Q1/Q6/Q8/Q9 explanations expanded against NASA Mercury and planet references; ten answer mappings, four distinct choices, numbering and source presence checked. Full checkout tests and semantic review remain open.
 
 - [x] 2026-12-15: CI executed 15 tests; 14 passed, sharing URL assertion was stale. Updated assertion to verify canonical domain and referral parameters. Improved library title and contextual links for quiz selection. Retest pending.
+
+- [x] 2026-12-15: Geography Q10 replaced redundant water-storage prompt with tidal-range question, verified against NOAA https://oceanservice.noaa.gov/facts/tides.html. Committed readback matched; all ten sections retain sequential numbering, four distinct options and source links. Full semantic audit remains open.
