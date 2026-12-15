@@ -33,3 +33,5 @@
 - [x] 2026-12-15: CI executed 15 tests; 14 passed, sharing URL assertion was stale. Updated assertion to verify canonical domain and referral parameters. Improved library title and contextual links for quiz selection. Retest pending.
 
 - [x] 2026-12-15: Geography Q10 replaced redundant water-storage prompt with tidal-range question, verified against NOAA https://oceanservice.noaa.gov/facts/tides.html. Committed readback matched; all ten sections retain sequential numbering, four distinct options and source links. Full semantic audit remains open.
+
+- [x] 2026-12-15: Geography Q8 clarified atmospheric momentum transfer and replaced implausible distractors with distinct ocean-driving mechanisms; reviewed NOAA https://oceanservice.noaa.gov/facts/current.html and https://oceanservice.noaa.gov/education/tutorial_currents/04currents3.html. Ten sections, sequential headings and four unique choices per section checked; full regression pending.
