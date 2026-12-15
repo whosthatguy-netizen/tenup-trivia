@@ -29,3 +29,5 @@
 - [x] Harden structural regression against missing bonus rounds, missing choices and missing explanation markup. Equivalent targeted checks against all 12 branch quiz files passed: 120 distinct normalized prompts, sequential headings, answer indices, four choice markers and explanation containers. Node full-checkout suite and semantic/source verification remain open.
 
 - [x] 2026-12-15: Solar Q1/Q6/Q8/Q9 explanations expanded against NASA Mercury and planet references; ten answer mappings, four distinct choices, numbering and source presence checked. Full checkout tests and semantic review remain open.
+
+- [x] 2026-12-15: CI executed 15 tests; 14 passed, sharing URL assertion was stale. Updated assertion to verify canonical domain and referral parameters. Improved library title and contextual links for quiz selection. Retest pending.
