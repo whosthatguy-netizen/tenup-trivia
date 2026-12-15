@@ -27,3 +27,5 @@
 - [x] Solar Q10: replace Venus heat fact overlapping science Q1 with Titan atmosphere question; NASA Titan facts reviewed. Ten question numbering, four distinct choices, answer mappings and source presence checked before commit and after readback. Full semantic review and browser tests remain open.
 
 - [x] Harden structural regression against missing bonus rounds, missing choices and missing explanation markup. Equivalent targeted checks against all 12 branch quiz files passed: 120 distinct normalized prompts, sequential headings, answer indices, four choice markers and explanation containers. Node full-checkout suite and semantic/source verification remain open.
+
+- [x] 2026-12-15: Solar Q1/Q6/Q8/Q9 explanations expanded against NASA Mercury and planet references; ten answer mappings, four distinct choices, numbering and source presence checked. Full checkout tests and semantic review remain open.
