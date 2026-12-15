@@ -41,3 +41,5 @@
 - [x] 2026-12-15: Geography Q6 replaced overlapping ocean coverage statistic with Hawaiian archipelago question; NOAA https://oceanservice.noaa.gov/facts/archipelago.html reviewed. Ten sequential sections, distinct options, matching answer keys and source links checked; exact readback passed. Full cross-library semantic audit and regression suite remain pending.
 
 - [x] 2026-12-15: Geography Q5 replaced repeated Pacific answer with mid-ocean ridge question, verified against NOAA https://oceanservice.noaa.gov/facts/midoceanridge.html; Q3 source corrected to https://oceanservice.noaa.gov/facts/oceanwater.html. Ten numbered questions, four distinct indexed choices, answer mappings and source presence validated before and after exact branch readback. Full suite and cross-library review remain open.
+
+- [x] 2026-12-15: Geography Q9 expanded thermohaline explanation with direct NOAA tutorial source https://oceanservice.noaa.gov/education/tutorial_currents/05conveyor1.html. Ten sequential questions, four distinct indexed choices, answer mappings and source presence passed before and after exact committed readback. Full regression and cross-library audit remain open.
