@@ -53,3 +53,5 @@
 - [x] 2026-12-15: Science Q8/Q10 explanations strengthened using NIST SP 330 section 2 (https://www.nist.gov/pml/special-publication-330/sp-330-section-2). Ten question mappings, distinct options, numbering and source presence passed targeted checks. Full regression and semantic review remain open.
 
 - [x] 2026-12-15: Science Q7/Q9 distinguished sidereal rotation from the lunar phase cycle, added libration context and direct NASA phases citation (https://science.nasa.gov/moon/moon-phases/). Ten answer mappings, distinct options, sequential headings and source presence passed targeted checks. Full regression and semantic review remain open.
+
+- [x] 2026-12-16: Science Q5/Q6 expanded fixed AU definition and opposite-hemisphere seasonal explanation using NASA universe glossary and Earth facts. Ten answer mappings, distinct indexed choices, numbering and source presence passed targeted checks. Full regression and semantic review remain open.
