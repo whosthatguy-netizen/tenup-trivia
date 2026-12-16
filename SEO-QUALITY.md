@@ -57,3 +57,5 @@
 - [x] 2026-12-16: Science Q5/Q6 expanded fixed AU definition and opposite-hemisphere seasonal explanation using NASA universe glossary and Earth facts. Ten answer mappings, distinct indexed choices, numbering and source presence passed targeted checks. Full regression and semantic review remain open.
 
 - [x] 2026-12-16: Science Q4 explanation expanded with solar fusion and gravity using NASA https://science.nasa.gov/sun/facts/. Ten answer mappings, unique choices, numbering and source presence checked. Full regression and cross-library semantic review remain open.
+
+- [x] 2026-12-16: Science Q1 clarified Mercury versus Venus and the carbon dioxide greenhouse effect using NASA https://science.nasa.gov/venus/venus-facts/. All ten science explanations now reviewed in staged batches; ten answer mappings, distinct choices, numbering and source presence passed targeted checks. Full regression and cross-library review remain open.
