@@ -49,3 +49,5 @@
 - [x] 2026-12-15: Repaired malformed Atlantic citation to https://oceanservice.noaa.gov/facts/atlantic.html and clarified Q3 water volume versus surface coverage using NOAA oceanwater.html. All ten question mappings, choice uniqueness, numbering and source presence passed targeted checks and exact branch readback. Full regression and semantic audit remain open.
 
 - [x] 2026-12-15: Science Q2/Q3 checked against NIST SI definitions and amount-of-substance reference; expanded explanations with absolute zero, Celsius intervals and exact particle count. Ten question mappings, unique options, order and source presence checked. Full regression and remaining semantic audit open.
+
+- [x] 2026-12-15: Science Q8/Q10 explanations strengthened using NIST SP 330 section 2 (https://www.nist.gov/pml/special-publication-330/sp-330-section-2). Ten question mappings, distinct options, numbering and source presence passed targeted checks. Full regression and semantic review remain open.
