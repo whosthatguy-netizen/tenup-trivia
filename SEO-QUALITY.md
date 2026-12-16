@@ -59,3 +59,5 @@
 - [x] 2026-12-16: Science Q4 explanation expanded with solar fusion and gravity using NASA https://science.nasa.gov/sun/facts/. Ten answer mappings, unique choices, numbering and source presence checked. Full regression and cross-library semantic review remain open.
 
 - [x] 2026-12-16: Science Q1 clarified Mercury versus Venus and the carbon dioxide greenhouse effect using NASA https://science.nasa.gov/venus/venus-facts/. All ten science explanations now reviewed in staged batches; ten answer mappings, distinct choices, numbering and source presence passed targeted checks. Full regression and cross-library review remain open.
+
+- [x] 2026-12-16: History Q1/Q2 expanded Machu Picchu and Great Pyramid explanations using UNESCO World Heritage references https://whc.unesco.org/en/list/274/ and https://whc.unesco.org/en/list/86/. Ten question mappings, distinct choices, numbering and source presence passed targeted checks. Remaining history source review, full regression and cross-library semantic audit open.
