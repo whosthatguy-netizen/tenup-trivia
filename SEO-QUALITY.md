@@ -65,3 +65,6 @@
 - [x] 2026-12-16: History Q3 clarified the listed-choice scope because Herculaneum was also buried; expanded Pompeii explanation using UNESCO https://whc.unesco.org/en/list/829/. Ten answer mappings, distinct indexed choices, numbering and source presence passed targeted checks. Full regression and remaining source/semantic review open.
 
 - [x] 2026-12-16: History Q4/Q5 expanded Colosseum and Taj Mahal explanations using Oxford Classical Dictionary and UNESCO (https://doi.org/10.1093/acrefore/9780199381135.013.1733 and https://whc.unesco.org/en/list/252/). Ten numbered questions, distinct indexed choices, answer mappings and source presence passed targeted checks. Full regression and semantic review remain open.
+
+
+- [x] 2026-12-16: History Q6/Q8 expanded cuneiform and Terracotta Army explanations against Metropolitan Museum of Art https://www.metmuseum.org/art/collection/search/327384 and UNESCO https://whc.unesco.org/en/list/441/. Ten sequential questions, four distinct indexed choices, answer mappings and source presence passed targeted checks. Full regression and semantic review remain open.
