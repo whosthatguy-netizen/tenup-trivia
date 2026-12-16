@@ -45,3 +45,5 @@
 - [x] 2026-12-15: Geography Q9 expanded thermohaline explanation with direct NOAA tutorial source https://oceanservice.noaa.gov/education/tutorial_currents/05conveyor1.html. Ten sequential questions, four distinct indexed choices, answer mappings and source presence passed before and after exact committed readback. Full regression and cross-library audit remain open.
 
 - [x] 2026-12-15: Geography Q1/Q2 expanded basin explanations using NOAA largest-ocean and Atlantic references; all ten answer mappings, numbering, distinct choices and source presence passed targeted checks before and after exact committed readback. Full regression and cross-library review remain open.
+
+- [x] 2026-12-15: Repaired malformed Atlantic citation to https://oceanservice.noaa.gov/facts/atlantic.html and clarified Q3 water volume versus surface coverage using NOAA oceanwater.html. All ten question mappings, choice uniqueness, numbering and source presence passed targeted checks and exact branch readback. Full regression and semantic audit remain open.
