@@ -86,3 +86,5 @@
 - [x] 2026-12-17: National parks Q10 expanded shield volcano formation and lava textures using NPS https://www.nps.gov/articles/000/shield-volcanoes.htm. All ten questions passed targeted numbering, distinct indexed choices, answer mappings and source presence checks. Full regression and library-wide semantic/source review remain open.
 
 - [x] 2026-12-17: Human body Q1/Q2/Q6 expanded circulation, breathing mechanics and alveolar gas exchange using direct NIH NHLBI references. All ten questions passed targeted numbering, indexed distinct choices, answer mapping and source presence checks. Full regression and remaining source/semantic review open.
+
+- [x] 2026-12-17: Human body Q3/Q7/Q8/Q9 expanded nutrient transport, nephron filtration, cochlear sensory transduction and photoreceptor roles against NIDDK, NIDCD and NEI references; clarified Q8 anatomical wording. Ten question mappings, indexed distinct choices, sequential numbering and source presence passed targeted checks. Q4/Q5/Q10 and full regression remain open.
