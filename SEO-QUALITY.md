@@ -82,3 +82,5 @@
 - [x] 2026-12-17: National parks Q5/Q6 expanded canyon versus rock age and summit elevation/name context using NPS https://www.nps.gov/grca/learn/nature/grca-geology.htm and https://www.nps.gov/dena/learn/management/statistics.htm. All ten answer mappings, sequential headings, distinct indexed choices and source presence passed targeted checks; exact HTML readback passed. Full regression and remaining source review open.
 
 - [x] 2026-12-17: National parks Q7–Q9 expanded nesting ecology, glacial landforms and limestone dissolution using direct NPS references. Ten question numbering, distinct indexed choices, answer mappings and source presence passed targeted checks. Q10 and full regression remain open.
+
+- [x] 2026-12-17: National parks Q10 expanded shield volcano formation and lava textures using NPS https://www.nps.gov/articles/000/shield-volcanoes.htm. All ten questions passed targeted numbering, distinct indexed choices, answer mappings and source presence checks. Full regression and library-wide semantic/source review remain open.
