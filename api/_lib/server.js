@@ -66,6 +66,17 @@ function getPlayerId(req, res) {
   return newPlayerId;
 }
 
+// True when the request already carried a validly signed tenup_player cookie. A visitor without one
+// has just been given a brand-new random player id by getPlayerId, so they cannot own any saved rows.
+function hasValidPlayerCookie(req) {
+  const cookies = parseCookies(req.headers.cookie);
+  const value = cookies[PLAYER_COOKIE] || "";
+  const separator = value.lastIndexOf(".");
+  const playerId = separator > 0 ? value.slice(0, separator) : "";
+  const receivedSignature = separator > 0 ? value.slice(separator + 1) : "";
+  return UUID_PATTERN.test(playerId) && equalSignature(signature(playerId), receivedSignature);
+}
+
 function setApiHeaders(res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -187,6 +198,7 @@ module.exports = {
   getPlayerId,
   getPublicError,
   getSupabase,
+  hasValidPlayerCookie,
   ipSubject,
   isUuid,
   parseJsonBody,
