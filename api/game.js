@@ -164,7 +164,7 @@ async function getNewVisitorSnapshot(supabase, playerId, includeRankings, challe
 }
 
 async function getSnapshot(supabase, playerId, includeRankings, challengeId = null) {
-  const [challenge, stats, practiceSession, categoryStats, profile] = await Promise.all([
+  const [challenge, stats, practiceSession, profile, categoryStats] = await Promise.all([
     getDailyChallenge(supabase, challengeId),
     supabase.rpc("tenup_get_stats", { p_player_id: playerId }).then((result) => unwrap(result, "stats_failed")),
     getPracticeSession(supabase, playerId),

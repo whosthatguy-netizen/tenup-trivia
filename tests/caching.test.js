@@ -142,10 +142,9 @@ test('new visitor snapshot skips per-player lookups and matches the empty snapsh
 test('returning players still get their own saved state', async () => {
   fresh();
   const res = await call(handler, { cookie: cookieFor(PLAYER_A) });
-  // NOTE: api/game.js destructures the profile and category-stats lookups into swapped variable
-  // names (pre-existing), so displayName is currently always "" and categoryStats holds the profile row.
-  assert.equal(res.json.displayName, '');
-  assert.deepEqual(res.json.categoryStats, { display_name: 'Ann' });
+  // Regression: profile and category stats were once destructured in swapped order.
+  assert.equal(res.json.displayName, 'Ann');
+  assert.deepEqual(res.json.categoryStats, { geography: { total: 3, correct: 2 } });
   assert.deepEqual(res.json.dailyState, db.dailyState[PLAYER_A]);
   assert.deepEqual(res.json.practiceState, db.practiceState[OTHER]);
   assert.deepEqual(res.json.stats, db.stats[PLAYER_A]);

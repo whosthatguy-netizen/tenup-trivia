@@ -19,6 +19,13 @@ const BONUS_QUIZZES = [
   { name: "Easy Trivia", category: "food", href: "/easy-trivia-questions" },
   { name: "Hard Trivia", category: "wildcard", href: "/hard-trivia-questions" },
   { name: "Kids Trivia", category: "music", href: "/kids-trivia-questions" },
+  { name: "US History", category: "history", href: "/american-history-quiz" },
+  { name: "World War II", category: "history", href: "/world-war-2-trivia-quiz" },
+  { name: "Space & Astronomy", category: "science", href: "/space-trivia-quiz" },
+  { name: "TV Shows", category: "movies", href: "/tv-trivia-quiz" },
+  { name: "Bible Trivia", category: "history", href: "/bible-trivia-quiz" },
+  { name: "Holiday Traditions", category: "food", href: "/holiday-trivia-quiz" },
+  { name: "Math & Logic", category: "science", href: "/math-trivia-quiz" },
   { name: "World Geography", category: "geography", href: "/geography-quiz" },
   { name: "World Capitals", category: "geography", href: "/world-capitals-quiz" },
   { name: "World Flags", category: "geography", href: "/world-flags-quiz" },
@@ -30,11 +37,14 @@ const BONUS_QUIZZES = [
   { name: "Greek Mythology", category: "history", href: "/greek-mythology-quiz" },
   { name: "US Presidents", category: "history", href: "/us-presidents-quiz" },
   { name: "US Constitution", category: "history", href: "/us-constitution-quiz" },
+  { name: "Art History", category: "general", href: "/art-history-quiz" },
   { name: "Classic Literature", category: "general", href: "/literature-trivia-quiz" },
-  { name: "Science & Space", category: "science", href: "/science-quiz" },
+  { name: "Science Basics", category: "science", href: "/science-quiz" },
   { name: "Solar System", category: "science", href: "/solar-system-quiz" },
+  { name: "Inventions", category: "science", href: "/inventions-trivia-quiz" },
   { name: "Periodic Table", category: "science", href: "/periodic-table-quiz" },
   { name: "Human Body", category: "science", href: "/human-body-quiz" },
+  { name: "Oceans & Marine Life", category: "science", href: "/ocean-trivia-quiz" },
   { name: "Animal Kingdom", category: "science", href: "/animal-trivia-quiz" },
   { name: "Movies", category: "movies", href: "/movie-trivia" },
   { name: "Music", category: "music", href: "/music-trivia" },
@@ -408,6 +418,11 @@ function setNavigation(route) {
   });
 }
 
+function bonusTileMarkup(quiz) {
+  const category = categoryById(quiz.category);
+  return `<a class="category-tile" href="${quiz.href}" style="--category:${category.color}">${iconMarkup(category)}<div><div class="category-name">${quiz.name}</div><div class="category-round">Bonus quiz · Play</div></div></a>`;
+}
+
 function renderHome() {
   const game = todayDailyGame();
   const isChallenge = new URL(window.location.href).searchParams.has("challenge");
@@ -427,7 +442,7 @@ function renderHome() {
     </div>
     <section aria-labelledby="category-heading">
       <div class="section-heading"><h2 id="category-heading">Bonus quizzes by topic</h2><p>Free quizzes to play anytime, separate from today’s rankings</p></div>
-      <div class="category-grid">${BONUS_QUIZZES.map((quiz) => { const category = categoryById(quiz.category); return `<a class="category-tile" href="${quiz.href}" style="--category:${category.color}">${iconMarkup(category)}<div><div class="category-name">${quiz.name}</div><div class="category-round">Bonus quiz · Play</div></div></a>`; }).join("")}</div>
+      <div class="category-grid">${BONUS_QUIZZES.slice(0, 12).map(bonusTileMarkup).join("")}</div><details class="more-quizzes"><summary>Show all ${BONUS_QUIZZES.length} bonus quizzes</summary><div class="category-grid">${BONUS_QUIZZES.slice(12).map(bonusTileMarkup).join("")}</div></details><a class="all-quizzes-link" href="/trivia">Browse the trivia library by topic →</a>
     </section>
 <p class="page-footer">Daily progress and scores are verified and saved on the server. Practice remains separate from your daily streak.</p>
   </section>`;

@@ -114,3 +114,65 @@ test('no quiz question is repeated across bonus quizzes, and every quiz is in th
     }
   }
 });
+
+// ---- AdSense quality floors -------------------------------------------------------------
+const visibleWords = (html) => {
+  const main = html.match(/<main[^>]*>([\s\S]*)<\/main>/i)?.[1] || '';
+  const text = decode(main.replace(/<(script|style|noscript|textarea)[^>]*>[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '));
+  return (text.match(/[A-Za-z0-9’']+/g) || []).length;
+};
+const TRUST_PAGES = ['about.html', 'how-to-play.html', 'editorial-policy.html', 'embed-trivia.html', 'contact.html', 'trivia-night.html', 'privacy.html', 'terms.html'];
+
+test('library totals: 41 bonus quizzes, 410 questions and 51 indexable pages', () => {
+  const quizzes = pages.filter((f) => read(f).includes('data-quiz-score'));
+  assert.equal(quizzes.length, 41, 'bonus quiz count');
+  const questions = quizzes.reduce((n, f) => n + (read(f).match(/<section\b[^>]*\bdata-question\b/g) || []).length, 0);
+  assert.equal(questions, 410, 'bonus question count');
+  assert.equal(pages.filter((f) => !isNoindex(read(f))).length, 51, 'indexable page count');
+  assert.equal((read('sitemap.xml').match(/<loc>/g) || []).length, 51, 'sitemap URL count');
+  const list = JSON.parse(read('trivia.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'ItemList');
+  assert.equal(list.itemListElement.length, 41, 'ItemList covers every quiz');
+});
+
+test('every quiz page and trust page meets a minimum amount of visible, useful content', () => {
+  for (const file of pages) {
+    const html = read(file);
+    const words = visibleWords(html);
+    if (html.includes('data-quiz-score')) assert.ok(words >= 550, file + ' has only ' + words + ' visible words (quiz floor 550)');
+    if (TRUST_PAGES.includes(file)) assert.ok(words >= 250, file + ' has only ' + words + ' visible words (trust floor 250)');
+  }
+});
+
+test('every page links home, to the trivia library and to the trust and legal pages', () => {
+  for (const file of pages) {
+    const html = read(file);
+    const footer = html.match(/<footer class="seo-footer">([\s\S]*?)<\/footer>/)?.[1];
+    assert.ok(footer, file + ' missing site footer');
+    for (const href of ['/', '/trivia', '/about', '/editorial-policy', '/how-to-play', '/contact', '/privacy', '/terms']) {
+      assert.ok(footer.includes('href="' + href + '"'), file + ' footer missing ' + href);
+    }
+    if (file !== 'index.html') {
+      const header = html.match(/<header class="topbar">([\s\S]*?)<\/header>/)?.[1] || '';
+      assert.ok(header.includes('href="/"') && header.includes('href="/trivia"'), file + ' header must link Home and Trivia library');
+    }
+  }
+});
+
+test('FAQPage structured data matches a visible FAQ section', () => {
+  const required = ['how-to-play.html', 'trivia-night.html', 'general-knowledge-trivia.html', 'pub-trivia-questions.html', 'easy-trivia-questions.html', 'hard-trivia-questions.html', 'kids-trivia-questions.html'];
+  for (const file of pages) {
+    const html = read(file);
+    const faqs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).filter((d) => d['@type'] === 'FAQPage');
+    if (required.includes(file)) assert.equal(faqs.length, 1, file + ' needs exactly one FAQPage block');
+    for (const faq of faqs) {
+      assert.ok(faq.mainEntity.length >= 3, file + ' FAQ needs at least 3 questions');
+      const visible = decode(html.match(/<section class="faq[^"]*"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '');
+      for (const item of faq.mainEntity) {
+        assert.equal(item['@type'], 'Question');
+        assert.ok(item.acceptedAnswer?.text, file + ' FAQ answer missing');
+        assert.ok(visible.includes(item.name), file + ' FAQ question not visible: ' + item.name);
+        assert.ok(visible.includes(item.acceptedAnswer.text), file + ' FAQ answer not visible: ' + item.name);
+      }
+    }
+  }
+});
