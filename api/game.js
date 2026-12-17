@@ -5,6 +5,8 @@ const {
   getPlayerId,
   getPublicError,
   getSupabase,
+  hasValidPlayerCookie,
+  currentNewYorkDate,
   ipSubject,
   isUuid,
   parseJsonBody,
@@ -24,8 +26,68 @@ function unwrap(result, context) {
   return result.data;
 }
 
+// Short-lived in-memory caches for data shared by every player. Each warm serverless instance keeps
+// its own copy; entries expire quickly so changes (and the daily rollover) show up within a minute.
+const CHALLENGE_TTL_MS = 60 * 1000;
+const RANKINGS_TTL_MS = 30 * 1000;
+const challengeCache = new Map();
+const rankingsCache = new Map();
+
+function utcDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 async function getDailyChallenge(supabase, challengeId = null) {
-  return unwrap(await supabase.rpc("tenup_get_daily_challenge", { p_challenge_id: challengeId }), "daily_challenge_failed");
+  // "Today's" challenge changes at rollover, so its key includes both the New York and UTC dates:
+  // whichever clock the database uses, the key changes at the boundary and yesterday is never reused.
+  const key = challengeId ? "id:" + challengeId : "today:" + currentNewYorkDate() + ":" + utcDate();
+  const now = Date.now();
+  const cached = challengeCache.get(key);
+  if (cached && cached.expiresAt > now) return cached.value;
+  const value = unwrap(await supabase.rpc("tenup_get_daily_challenge", { p_challenge_id: challengeId }), "daily_challenge_failed");
+  // Never cache a missing challenge (e.g. briefly unavailable around rollover).
+  if (value) {
+    for (const [k, entry] of challengeCache) if (entry.expiresAt <= now) challengeCache.delete(k);
+    challengeCache.set(key, { value, expiresAt: now + CHALLENGE_TTL_MS });
+  } else {
+    challengeCache.delete(key);
+  }
+  return value;
+}
+
+async function loadSharedRankings(supabase, challengeId) {
+  const now = Date.now();
+  const cached = rankingsCache.get(challengeId);
+  if (cached && cached.expiresAt > now) return cached.value;
+  const { data, count, error } = await supabase
+    .from("tenup_daily_attempts")
+    .select("player_id, score, completed_at, elapsed_seconds", { count: "exact" })
+    .eq("challenge_id", challengeId)
+    .eq("status", "completed")
+    .order("score", { ascending: false })
+    .order("elapsed_seconds", { ascending: true, nullsFirst: false })
+    .order("completed_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(10);
+  if (error) throw error;
+  const ids = (data || []).map(row => row.player_id);
+  const profiles = ids.length ? unwrap(await supabase.from("tenup_player_profiles").select("player_id, display_name").in("player_id", ids), "profiles_failed") : [];
+  const names = new Map((profiles || []).map(row => [row.player_id, row.display_name]));
+  // Stored without isYou; that flag is computed per request.
+  const value = { total: count || 0, rows: (data || []).map(row => ({ playerId: row.player_id, displayName: names.get(row.player_id) || "Daily player", score: row.score, completedAt: row.completed_at, durationSeconds: row.elapsed_seconds == null ? null : Number(row.elapsed_seconds) })) };
+  for (const [k, entry] of rankingsCache) if (entry.expiresAt <= now) rankingsCache.delete(k);
+  rankingsCache.set(challengeId, { value, expiresAt: now + RANKINGS_TTL_MS });
+  return value;
+}
+
+function invalidateRankings(challengeId) {
+  if (challengeId) rankingsCache.delete(challengeId);
+  else rankingsCache.clear();
+}
+
+function clearCaches() {
+  challengeCache.clear();
+  rankingsCache.clear();
 }
 
 async function getDailyState(supabase, playerId, challengeId) {
@@ -79,35 +141,30 @@ async function getPracticeSession(supabase, playerId) {
 
 async function getRankings(supabase, challenge, playerId) {
   if (!challenge?.id) return { total: 0, entries: [] };
-  const { data, count, error } = await supabase
-    .from("tenup_daily_attempts")
-    .select("player_id, score, completed_at, elapsed_seconds", { count: "exact" })
-    .eq("challenge_id", challenge.id)
-    .eq("status", "completed")
-    .order("score", { ascending: false })
-    .order("elapsed_seconds", { ascending: true, nullsFirst: false })
-    .order("completed_at", { ascending: true })
-    .order("id", { ascending: true })
-    .limit(10);
-  if (error) throw error;
-  const ids = (data || []).map(row => row.player_id);
-  const profiles = ids.length ? unwrap(await supabase.from("tenup_player_profiles").select("player_id, display_name").in("player_id", ids), "profiles_failed") : [];
-  const names = new Map((profiles || []).map(row => [row.player_id, row.display_name]));
+  const shared = await loadSharedRankings(supabase, challenge.id);
   return {
-    total: count || 0,
-    entries: (data || []).map((entry, index) => ({
+    total: shared.total,
+    entries: shared.rows.map((entry, index) => ({
       place: index + 1,
-      displayName: names.get(entry.player_id) || "Daily player",
-      isYou: entry.player_id === playerId,
+      displayName: entry.displayName,
+      isYou: entry.playerId === playerId,
       score: entry.score,
-      completedAt: entry.completed_at,
-      durationSeconds: entry.elapsed_seconds == null ? null : Number(entry.elapsed_seconds),
+      completedAt: entry.completedAt,
+      durationSeconds: entry.durationSeconds,
     })),
   };
 }
 
+// A brand-new visitor (no valid player cookie) owns no stats, attempts, sessions or profile, so the
+// per-player lookups can be skipped and the same empty snapshot returned.
+async function getNewVisitorSnapshot(supabase, playerId, includeRankings, challengeId = null) {
+  const challenge = await getDailyChallenge(supabase, challengeId);
+  const rankings = includeRankings ? await getRankings(supabase, challenge, playerId) : null;
+  return { displayName: "", dailyChallenge: challenge, dailyState: null, practiceState: null, stats: { daily: [], practice: [] }, categoryStats: {}, ...(includeRankings ? { rankings } : {}) };
+}
+
 async function getSnapshot(supabase, playerId, includeRankings, challengeId = null) {
-  const [challenge, stats, practiceSession, categoryStats, profile] = await Promise.all([
+  const [challenge, stats, practiceSession, profile, categoryStats] = await Promise.all([
     getDailyChallenge(supabase, challengeId),
     supabase.rpc("tenup_get_stats", { p_player_id: playerId }).then((result) => unwrap(result, "stats_failed")),
     getPracticeSession(supabase, playerId),
@@ -122,7 +179,7 @@ async function getSnapshot(supabase, playerId, includeRankings, challengeId = nu
   return { displayName: profile?.display_name || "", dailyChallenge: challenge, dailyState, practiceState, stats: stats || { daily: [], practice: [] }, categoryStats: categoryStats || {}, ...(includeRankings ? { rankings } : {}) };
 }
 
-async function handleGet(req, res, supabase, playerId) {
+async function handleGet(req, res, supabase, playerId, newVisitor = false) {
   const url = requestUrl(req);
   const resultId = url.searchParams.get("resultId");
   if (resultId) {
@@ -133,7 +190,8 @@ async function handleGet(req, res, supabase, playerId) {
   const view = url.searchParams.get("view");
   const challengeId = url.searchParams.get("challenge");
   if (challengeId && !isUuid(challengeId)) throw new ApiError("That challenge link is invalid.", 400);
-  const snapshot = await getSnapshot(supabase, playerId, view === "rankings", challengeId || null);
+  const load = newVisitor ? getNewVisitorSnapshot : getSnapshot;
+  const snapshot = await load(supabase, playerId, view === "rankings", challengeId || null);
   if (challengeId && !snapshot.dailyChallenge) throw new ApiError("That challenge is no longer available.", 404);
   return sendJson(res, 200, snapshot);
 }
@@ -155,6 +213,7 @@ async function handlePost(req, res, supabase, playerId) {
     if (displayName) unwrap(await supabase.from("tenup_player_profiles").upsert({ player_id: playerId, display_name: displayName, updated_at: new Date().toISOString() }, { onConflict: "player_id" }), "profile_save_failed");
     else unwrap(await supabase.from("tenup_player_profiles").delete().eq("player_id", playerId), "profile_reset_failed");
     const challenge = await getDailyChallenge(supabase);
+    invalidateRankings(challenge?.id);
     return sendJson(res, 200, { displayName, rankings: await getRankings(supabase, challenge, playerId) });
   }
 
@@ -202,6 +261,7 @@ async function handlePost(req, res, supabase, playerId) {
   const answer = unwrap(await supabase.rpc(procedure, answerArgs), "answer_submit_failed");
   if (answer?.completed) {
     const result = await getResult(supabase, playerId, mode, sessionId);
+    if (mode === "daily") invalidateRankings(result?.challengeId);
     return sendJson(res, 200, { answer, result });
   }
   return sendJson(res, 200, { answer });
@@ -210,9 +270,10 @@ async function handlePost(req, res, supabase, playerId) {
 module.exports = async function gameApi(req, res) {
   try {
     const supabase = getSupabase();
+    const newVisitor = !hasValidPlayerCookie(req);
     const playerId = getPlayerId(req, res);
     await rateLimit(supabase, ipSubject(req), "api-read", 180, 60);
-    if (req.method === "GET") return await handleGet(req, res, supabase, playerId);
+    if (req.method === "GET") return await handleGet(req, res, supabase, playerId, newVisitor);
     if (req.method === "POST") return await handlePost(req, res, supabase, playerId);
     res.setHeader("Allow", "GET, POST");
     return sendJson(res, 405, { error: "Method not allowed." });
@@ -222,3 +283,5 @@ module.exports = async function gameApi(req, res) {
     return sendJson(res, status, { error: message });
   }
 };
+
+module.exports.clearCaches = clearCaches;
