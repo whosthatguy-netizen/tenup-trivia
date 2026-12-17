@@ -118,6 +118,26 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 }
 
+function safeQuestionImageUrl(value) {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^\/images\/q\/[a-z0-9._-]+$/i.test(trimmed)) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function questionImageMarkup(question, variant = "game") {
+  if (!question?.imageUrl) return "";
+  const extra = variant === "review" ? " question-media-review" : "";
+  const loading = variant === "review" ? "lazy" : "eager";
+  return `<figure class="question-media${extra}"><img class="question-image" src="${escapeHtml(question.imageUrl)}" alt="${escapeHtml(question.imageAlt || "")}" loading="${loading}" decoding="async" onerror="this.closest('figure').hidden=true"></figure>`;
+}
+
 function sourceLinkMarkup(value) {
   try {
     const url = new URL(value);
@@ -230,6 +250,8 @@ function normalizeQuestion(raw, answerRecord = null, scope = "") {
     answerIndex: Number.isInteger(record.answerIndex) ? record.answerIndex : null,
     fact: record.explanation || raw.explanation || "",
     sourceUrl: record.sourceUrl || raw.sourceUrl || "",
+    imageUrl: safeQuestionImageUrl(raw.imageUrl || raw.image_url || ""),
+    imageAlt: typeof (raw.imageAlt ?? raw.image_alt) === "string" ? (raw.imageAlt ?? raw.image_alt).trim() : "",
     isCorrect: typeof record.isCorrect === "boolean" ? record.isCorrect : null,
   };
   question.cacheKey = scope ? `${scope}:${question.id}` : question.id;
@@ -487,6 +509,7 @@ function renderGame() {
     <article class="panel question-card" style="--category:${category.color}">
       <div class="question-meta"><div class="question-category">${iconMarkup(category)}<span>${category.name}</span></div><span class="difficulty">${question.difficulty}</span></div>
       <h1 class="question-title" id="question-title">${escapeHtml(question.question)}</h1>
+      ${questionImageMarkup(question, "game")}
     </article>
     <div class="answers" role="group" aria-label="Answer choices">${choices}</div>
     ${answerPending ? '<p class="result-status" role="status">Checking your answer…</p>' : gameMessage ? `<p class="result-status" role="alert">${escapeHtml(gameMessage)}</p><button class="action-button" type="button" data-action="retry-connection">Reconnect and resume</button>` : ""}
@@ -535,7 +558,7 @@ function renderReview(attempt, questions) {
     const category = categoryById(question.category);
     const selected = attempt.answers?.[index];
     const correct = selected === question.answer;
-    return `<article class="review-item"><div class="review-item-top">${iconMarkup(category)}<span>${category.name}</span><span class="review-result ${correct ? "is-correct" : "is-wrong"}">${correct ? "Correct" : "Missed"}</span></div><h3>${escapeHtml(question.question)}</h3><p>Your answer: ${escapeHtml(question.options[selected] ?? "No answer recorded")} · Correct answer: ${escapeHtml(question.options[question.answer])}<br>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)} · <a href="/contact?kind=correction&amp;question=${encodeURIComponent(question.id)}" target="_blank" rel="noopener">Report a question</a></p></article>`;
+    return `<article class="review-item"><div class="review-item-top">${iconMarkup(category)}<span>${category.name}</span><span class="review-result ${correct ? "is-correct" : "is-wrong"}">${correct ? "Correct" : "Missed"}</span></div><h3>${escapeHtml(question.question)}</h3>${questionImageMarkup(question, "review")}<p>Your answer: ${escapeHtml(question.options[selected] ?? "No answer recorded")} · Correct answer: ${escapeHtml(question.options[question.answer])}<br>${escapeHtml(question.fact)} ${sourceLinkMarkup(question.sourceUrl)} · <a href="/contact?kind=correction&amp;question=${encodeURIComponent(question.id)}" target="_blank" rel="noopener">Report a question</a></p></article>`;
   }).join("")}</div>`;
 }
 
