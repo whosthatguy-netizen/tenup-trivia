@@ -88,3 +88,5 @@
 - [x] 2026-12-17: Human body Q1/Q2/Q6 expanded circulation, breathing mechanics and alveolar gas exchange using direct NIH NHLBI references. All ten questions passed targeted numbering, indexed distinct choices, answer mapping and source presence checks. Full regression and remaining source/semantic review open.
 
 - [x] 2026-12-17: Human body Q3/Q7/Q8/Q9 expanded nutrient transport, nephron filtration, cochlear sensory transduction and photoreceptor roles against NIDDK, NIDCD and NEI references; clarified Q8 anatomical wording. Ten question mappings, indexed distinct choices, sequential numbering and source presence passed targeted checks. Q4/Q5/Q10 and full regression remain open.
+
+- [x] 2026-12-17: Human body Q4/Q5/Q10 expanded hemoglobin transport, femur anatomy and insulin/glucagon regulation using OpenStax and NIDDK references; Q10 wording clarified. All ten question mappings, sequential numbering, four distinct indexed choices and source presence passed targeted checks; exact HTML readback passed (c828ea190f85d1964fb4ece967f0502e3785be40). Human body explanation pass complete; full regression and cross-library semantic/source review remain open.
