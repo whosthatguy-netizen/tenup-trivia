@@ -76,3 +76,5 @@
 - [x] 2026-12-16: Expanded all ten US Constitution explanations and replaced generic source links with National Archives primary transcripts (https://www.archives.gov/founding-docs/constitution-transcript and https://www.archives.gov/founding-docs/bill-of-rights-transcript). Targeted numbering, distinct indexed choices, answer mappings and source checks passed. Full regression and semantic review remain open.
 
 - [x] 2026-12-16: National parks Q1 clarified Old Faithful prediction and recharge using NPS https://www.nps.gov/yell/planyourvisit/exploreoldfaithful.htm; Q8 wording clarified that Acadia protects parts of Mount Desert Island. All ten sections passed targeted numbering, choice uniqueness, answer mapping and source-presence checks. Remaining source review and full regression open.
+
+- [x] 2026-12-16: National parks Q2–Q4 expanded Yosemite glacial geology, Everglades hydrologic connections and Arches formation context using direct NPS references. All ten answer mappings, distinct indexed choices, sequential numbering and source presence passed targeted checks. Remaining source review and full regression open.
