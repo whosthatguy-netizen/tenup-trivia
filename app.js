@@ -13,6 +13,22 @@ const CATEGORIES = [
   { id: "wildcard", name: "Wildcard", color: "#ff8d82", icon: "<path d=\"M4 7h6l4 10h6M4 17h6l4-10h6\"/><path d=\"M17 4l3 3-3 3m0 4 3 3-3 3\"/>" },
 ];
 
+const BONUS_QUIZZES = [
+  { name: "Geography", category: "geography", href: "/geography-quiz" },
+  { name: "Movies & TV", category: "movies", href: "/movie-trivia" },
+  { name: "Music", category: "music", href: "/music-trivia" },
+  { name: "Sports", category: "sports", href: "/sports-trivia" },
+  { name: "History", category: "history", href: "/history-quiz" },
+  { name: "Science & Nature", category: "science", href: "/science-quiz" },
+  { name: "Food & Drink", category: "food", href: "/food-trivia" },
+  { name: "Pop Culture", category: "pop", href: "/pop-culture-trivia" },
+  { name: "General Knowledge", category: "general", href: "/general-knowledge-quiz" },
+  { name: "Wildcard", category: "wildcard", href: "/wildcard-trivia" },
+  { name: "US National Parks", category: "geography", href: "/us-national-parks-quiz" },
+  { name: "Human Body", category: "science", href: "/human-body-quiz" },
+  { name: "Solar System", category: "science", href: "/solar-system-quiz" },
+  { name: "US Constitution", category: "history", href: "/us-constitution-quiz" },
+];
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
 const QUESTION_BY_ID = new Map();
 const DIFFICULTY_ORDER = { Easy: 0, Medium: 1, Hard: 2, Expert: 3 };
@@ -393,10 +409,10 @@ function renderHome() {
       ${apiError && !apiLoading ? '<button class="action-button" type="button" data-action="retry-connection">Retry connection</button>' : ""}
     </div>
     <section aria-labelledby="category-heading">
-      <div class="section-heading"><h2 id="category-heading">Ten categories. One big finish.</h2><p>One question from each subject</p></div>
-      <div class="category-grid">${CATEGORIES.map((category, index) => `<a class="category-tile" href="${({"geography":"/geography-quiz","movies":"/movie-trivia","music":"/music-trivia","sports":"/sports-trivia","history":"/history-quiz","science":"/science-quiz","food":"/food-trivia","pop":"/pop-culture-trivia","general":"/general-knowledge-quiz","wildcard":"/wildcard-trivia"})[category.id]}" style="--category:${category.color}">${iconMarkup(category)}<div><div class="category-name">${category.name}</div><div class="category-round">Round ${String(index + 1).padStart(2, "0")} · Play quiz</div></div></a>`).join("")}</div>
+      <div class="section-heading"><h2 id="category-heading">Bonus quizzes by topic</h2><p>Free quizzes to play anytime, separate from today’s rankings</p></div>
+      <div class="category-grid">${BONUS_QUIZZES.map((quiz) => { const category = categoryById(quiz.category); return `<a class="category-tile" href="${quiz.href}" style="--category:${category.color}">${iconMarkup(category)}<div><div class="category-name">${quiz.name}</div><div class="category-round">Bonus quiz · Play</div></div></a>`; }).join("")}</div>
     </section>
-    <section class="home-explore" aria-labelledby="explore-title"><h2 id="explore-title">Explore free trivia</h2><p>Play a bonus quiz or host your own trivia night. These games are separate from today's rankings.</p><div class="explore-grid"><a href="/trivia">Browse all quizzes</a><a href="/solar-system-quiz">Solar system quiz</a><a href="/wildcard-trivia">Surprising facts quiz</a><a href="/trivia-night">Printable trivia night</a></div></section><p class="page-footer">Daily progress and scores are verified and saved on the server. Practice remains separate from your daily streak.</p>
+<p class="page-footer">Daily progress and scores are verified and saved on the server. Practice remains separate from your daily streak.</p>
   </section>`;
 }
 
@@ -661,6 +677,9 @@ function renderRankings() {
 
 function render(attemptId) {
   setNavigation(currentRoute);
+  // Keep the SEO "explore" block out of the way while a daily or practice game is in progress.
+  const playing = currentRoute === "game" && Boolean(activeGameFor(activeMode)) && getGameQuestions(activeGameFor(activeMode)).length === 10;
+  document.body.classList.toggle("is-playing", playing);
   if (currentRoute === "home") screen.innerHTML = renderHome();
   else if (currentRoute === "practice") screen.innerHTML = renderPractice();
   else if (currentRoute === "rankings") screen.innerHTML = renderRankings();
