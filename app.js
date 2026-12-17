@@ -28,6 +28,18 @@ const BONUS_QUIZZES = [
   { name: "Human Body", category: "science", href: "/human-body-quiz" },
   { name: "Solar System", category: "science", href: "/solar-system-quiz" },
   { name: "US Constitution", category: "history", href: "/us-constitution-quiz" },
+  { name: "World Capitals", category: "geography", href: "/world-capitals-quiz" },
+  { name: "US States & Capitals", category: "geography", href: "/us-states-quiz" },
+  { name: "World Flags", category: "geography", href: "/world-flags-quiz" },
+  { name: "World Landmarks", category: "history", href: "/world-landmarks-quiz" },
+  { name: "US Presidents", category: "history", href: "/us-presidents-quiz" },
+  { name: "Ancient History", category: "history", href: "/ancient-history-quiz" },
+  { name: "Greek Mythology", category: "history", href: "/greek-mythology-quiz" },
+  { name: "Periodic Table", category: "science", href: "/periodic-table-quiz" },
+  { name: "Animal Kingdom", category: "science", href: "/animal-trivia-quiz" },
+  { name: "Classic Literature", category: "general", href: "/literature-trivia-quiz" },
+  { name: "80s & 90s Pop Culture", category: "pop", href: "/80s-90s-trivia-quiz" },
+  { name: "Food & Cooking", category: "food", href: "/food-trivia-quiz" },
 ];
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
 const QUESTION_BY_ID = new Map();
