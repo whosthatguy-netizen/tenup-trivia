@@ -78,3 +78,5 @@
 - [x] 2026-12-16: National parks Q1 clarified Old Faithful prediction and recharge using NPS https://www.nps.gov/yell/planyourvisit/exploreoldfaithful.htm; Q8 wording clarified that Acadia protects parts of Mount Desert Island. All ten sections passed targeted numbering, choice uniqueness, answer mapping and source-presence checks. Remaining source review and full regression open.
 
 - [x] 2026-12-16: National parks Q2–Q4 expanded Yosemite glacial geology, Everglades hydrologic connections and Arches formation context using direct NPS references. All ten answer mappings, distinct indexed choices, sequential numbering and source presence passed targeted checks. Remaining source review and full regression open.
+
+- [x] 2026-12-17: National parks Q5/Q6 expanded canyon versus rock age and summit elevation/name context using NPS https://www.nps.gov/grca/learn/nature/grca-geology.htm and https://www.nps.gov/dena/learn/management/statistics.htm. All ten answer mappings, sequential headings, distinct indexed choices and source presence passed targeted checks; exact HTML readback passed. Full regression and remaining source review open.
