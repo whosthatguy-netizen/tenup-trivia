@@ -60,6 +60,11 @@ const BONUS_QUIZZES = [
   { name: "Norse Mythology", category: "history", href: "/norse-mythology-quiz" },
   { name: "Weather", category: "science", href: "/weather-trivia-quiz" },
   { name: "Birds", category: "science", href: "/bird-trivia-quiz" },
+  { name: "Shakespeare", category: "general", href: "/shakespeare-trivia-quiz" },
+  { name: "Halloween", category: "food", href: "/halloween-trivia-quiz" },
+  { name: "Dogs", category: "science", href: "/dog-trivia-quiz" },
+  { name: "Volcanoes", category: "science", href: "/volcano-trivia-quiz" },
+  { name: "World War I", category: "history", href: "/world-war-1-trivia-quiz" },
 ];
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
 const QUESTION_BY_ID = new Map();
