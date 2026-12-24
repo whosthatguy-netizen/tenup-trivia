@@ -123,15 +123,15 @@ const visibleWords = (html) => {
 };
 const TRUST_PAGES = ['about.html', 'how-to-play.html', 'editorial-policy.html', 'embed-trivia.html', 'contact.html', 'trivia-night.html', 'privacy.html', 'terms.html'];
 
-test('library totals: 41 bonus quizzes, 410 questions and 51 indexable pages', () => {
+test('library totals: 46 bonus quizzes, 460 questions and 56 indexable pages', () => {
   const quizzes = pages.filter((f) => read(f).includes('data-quiz-score'));
-  assert.equal(quizzes.length, 41, 'bonus quiz count');
+  assert.equal(quizzes.length, 46, 'bonus quiz count');
   const questions = quizzes.reduce((n, f) => n + (read(f).match(/<section\b[^>]*\bdata-question\b/g) || []).length, 0);
-  assert.equal(questions, 410, 'bonus question count');
-  assert.equal(pages.filter((f) => !isNoindex(read(f))).length, 51, 'indexable page count');
-  assert.equal((read('sitemap.xml').match(/<loc>/g) || []).length, 51, 'sitemap URL count');
+  assert.equal(questions, 460, 'bonus question count');
+  assert.equal(pages.filter((f) => !isNoindex(read(f))).length, 56, 'indexable page count');
+  assert.equal((read('sitemap.xml').match(/<loc>/g) || []).length, 56, 'sitemap URL count');
   const list = JSON.parse(read('trivia.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'ItemList');
-  assert.equal(list.itemListElement.length, 41, 'ItemList covers every quiz');
+  assert.equal(list.itemListElement.length, 46, 'ItemList covers every quiz');
 });
 
 test('every quiz page and trust page meets a minimum amount of visible, useful content', () => {
