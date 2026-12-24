@@ -55,6 +55,11 @@ const BONUS_QUIZZES = [
   { name: "Cooking & Kitchen", category: "food", href: "/food-trivia-quiz" },
   { name: "Everyday Knowledge", category: "general", href: "/general-knowledge-quiz" },
   { name: "Wildcard", category: "wildcard", href: "/wildcard-trivia" },
+  { name: "Shakespeare", category: "general", href: "/shakespeare-trivia-quiz" },
+  { name: "Halloween", category: "food", href: "/halloween-trivia-quiz" },
+  { name: "Dogs", category: "science", href: "/dog-trivia-quiz" },
+  { name: "Volcanoes", category: "science", href: "/volcano-trivia-quiz" },
+  { name: "World War I", category: "history", href: "/world-war-1-trivia-quiz" },
 ];
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
 const QUESTION_BY_ID = new Map();
