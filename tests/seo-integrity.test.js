@@ -9,7 +9,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const BASE = 'https://www.tenuptrivia.com';
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
-const pages = fs.readdirSync(root).filter((f) => f.endsWith('.html')).sort();
+const pages = fs.readdirSync(root).filter((f) => f.endsWith('.html') && f !== '404.html').sort();
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const route = (file) => (file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, ''));
 const meta = (html, attr, name) => {

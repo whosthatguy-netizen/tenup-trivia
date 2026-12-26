@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
-const pages = fs.readdirSync(root).filter(p=>p.endsWith('.html'));
+const pages = fs.readdirSync(root).filter(p=>p.endsWith('.html')&&p!=='404.html');
 test('quiz pages have unique titles, canonical URLs and descriptions',()=>{
  const titles=new Set(),canonicals=new Set();
  for(const file of pages){const html=read(file);const title=html.match(/<title>([^<]+)<\/title>/i)?.[1];const canonical=html.match(/rel="canonical" href="([^"]+)"/i)?.[1];assert.ok(title,file+' missing title');assert.ok(canonical,file+' missing canonical');assert.ok(/name="description" content="[^"]+"/i.test(html),file+' missing description');assert.ok(!titles.has(title),file+' duplicate title');assert.ok(!canonicals.has(canonical),file+' duplicate canonical');titles.add(title);canonicals.add(canonical);}

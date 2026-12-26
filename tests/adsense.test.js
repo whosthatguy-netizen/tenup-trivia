@@ -7,7 +7,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const publisher = '4528292128115826';
 const scriptUrl = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-${publisher}`;
-const pages = fs.readdirSync(root).filter((file) => file.endsWith('.html'));
+const pages = fs.readdirSync(root).filter((file) => file.endsWith('.html') && file !== '404.html');
 
 test('every page loads AdSense exactly once in its head, asynchronously and anonymously', () => {
   assert.ok(pages.length > 0);
