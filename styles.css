@@ -486,3 +486,25 @@ body.is-playing #explore-section{display:none}
     max-height: 130px;
   }
 }
+
+/* Host / Print Mode on the 25-question trivia hubs */
+.host-tools{margin:18px 0;padding:16px 18px;border:1px solid #b49bee;border-radius:1rem}
+.host-tools h2{margin-top:0;font-size:1.15rem}
+.host-tools p{margin:.4rem 0}
+.host-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.host-actions button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #b49bee;background:#37216a;color:#fff;cursor:pointer}
+.host-actions button[aria-pressed="true"]{background:#ffd447;color:#24104f;border-color:#ffd447}
+.host-status:empty{display:none}
+@media print{
+body[data-print-mode] .host-tools,body[data-print-mode] .hub-cta,body[data-print-mode] ins,body[data-print-mode] .adsbygoogle,body[data-print-mode] iframe,body[data-print-mode] .seo-cta,body[data-print-mode] [data-feedback]{display:none!important}
+body[data-print-mode] main,body[data-print-mode] .hub-question,body[data-print-mode] .library-question{color:#111!important;background:#fff!important}
+body[data-print-mode] .hub-question,body[data-print-mode] .library-question{border:0;border-bottom:1px solid #ccc;border-radius:0;padding:.35rem 0;margin:.35rem 0;break-inside:avoid}
+body[data-print-mode] details>summary{list-style:none}
+body[data-print-mode] details>summary::-webkit-details-marker{display:none}
+body[data-print-mode="host"] details>*{display:block!important}
+body[data-print-mode="host"] details>summary{display:none!important}
+body[data-print-mode="questions"] details{display:none!important}
+body[data-print-mode="questions"] .library-options{display:block}
+body[data-print-mode="questions"] .library-options button{border:0;padding:.1rem .6rem .1rem 0;background:transparent!important;color:#111!important}
+body[data-print-mode="questions"] .answer-key,body[data-print-mode="questions"] h2:has(+ p + ol.answer-key),body[data-print-mode="questions"] h2:has(+ ol.answer-key){display:none!important}
+}
