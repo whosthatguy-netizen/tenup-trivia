@@ -29,7 +29,7 @@ test('every bonus quiz and hub explanation is a learning paragraph of at least t
   let checked = 0;
   for (const file of fs.readdirSync(root).filter((f) => f.endsWith('.html'))) {
     for (const d of read(file).matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)) {
-      let text = decode(d[1].replace(/<[^>]+>/g, ' ')).replace(/Answer and explanation|Answer and interesting fact|Reveal answer|Read the source/g, ' ');
+      let text = decode(d[1].replace(/<[^>]+>/g, ' ')).replace(/Answer and explanation|Answer and interesting fact|Reveal answer|Read the source|\bSource\b/g, ' ');
       text = text.replace(/^\s*.*?—/s, '').replace(/\s+/g, ' ').trim();
       const sentences = text.split(/(?<=[.!?])[\s”"]+/).filter((s) => s.trim().length > 3);
       assert.ok(sentences.length >= 2, file + ' has a one-sentence explanation: ' + text.slice(0, 120));
