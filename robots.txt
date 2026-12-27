@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Sitemap: https://www.tenuptrivia.com/sitemap.xml
+Sitemap: https://www.tenuptrivia.com/archive-sitemap.xml

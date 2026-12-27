@@ -17,7 +17,7 @@ test('custom 404 page is noindex, has no AdSense, and links back into the site',
   for (const href of ['/', '/trivia', '/about', '/contact', '/privacy', '/terms']) assert.ok(footer.includes('href="' + href + '"'), '404 footer missing ' + href);
   for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
     const r = m[1];
-    if (r === '/') continue;
+    if (r === '/' || r === '/archive') continue;
     const target = r.slice(1);
     assert.ok(fs.existsSync(path.join(root, target)) || fs.existsSync(path.join(root, target + '.html')), '404 broken link ' + r);
   }

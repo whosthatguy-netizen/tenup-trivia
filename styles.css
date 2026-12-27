@@ -529,3 +529,14 @@ body[data-print-mode="questions"] .library-options{display:block}
 body[data-print-mode="questions"] .library-options button{border:0;padding:.1rem .6rem .1rem 0;background:transparent!important;color:#111!important}
 body[data-print-mode="questions"] .answer-key,body[data-print-mode="questions"] h2:has(+ p + ol.answer-key),body[data-print-mode="questions"] h2:has(+ ol.answer-key){display:none!important}
 }
+
+/* Daily Ten archive pages (server-rendered) */
+.archive-question .archive-meta{margin:0 0 4px;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.archive-question h2{margin-top:0;font-size:1.1rem}
+.archive-options{margin:.5rem 0 0;padding-left:1.6rem}
+.archive-options li{margin:.25rem 0}
+.archive-question details{margin-top:.8rem}
+.archive-question details>summary{cursor:pointer;font-weight:700}
+.archive-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0;padding:12px 0;border-top:1px solid #fff3;border-bottom:1px solid #fff3}
+.archive-list{padding-left:1.2rem}
+.archive-list li{margin:.3rem 0}

@@ -42,6 +42,7 @@ test('internal static navigation resolves',()=>{
  for(const file of pages){
   for(const m of read(file).matchAll(/href="(\/[^"#?]*)(?:[?#][^"]*)?"/g)){
    const route=m[1];
+   if(route==='/archive')continue; // served by api/archive.js via vercel.json rewrites
    if(route.startsWith('//')||route.startsWith('/api/'))continue;
    const target=route==='/'?'index.html':route.slice(1);
    assert.ok(fs.existsSync(path.join(root,target))||fs.existsSync(path.join(root,target+'.html')),file+' broken link '+route);
