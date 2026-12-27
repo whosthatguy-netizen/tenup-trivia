@@ -824,12 +824,31 @@ function renderRankings() {
 
 // Never leave an answer option focused unless the player moved there with the keyboard.
 // A focused option draws an outline that looks like the answer is pre-selected.
+// Set once the player navigates with the keyboard (Tab); cleared on any pointer/touch press.
+let keyboardNavigation = false;
+function trackInputModality() {
+  if (typeof document.addEventListener !== "function") return;
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    keyboardNavigation = true;
+    document.documentElement?.classList?.add("keyboard-nav");
+  }, true);
+  const pointer = () => {
+    keyboardNavigation = false;
+    document.documentElement?.classList?.remove("keyboard-nav");
+  };
+  document.addEventListener("pointerdown", pointer, true);
+  document.addEventListener("touchstart", pointer, true);
+  document.addEventListener("mousedown", pointer, true);
+}
+
+// Never leave an answer option focused unless the player moved there with the keyboard.
+// A focused option draws an outline that looks like the answer is pre-selected. Touch browsers
+// can report :focus-visible after a tap, so only keyboard navigation (Tab) keeps focus.
 function releaseStaleAnswerFocus() {
   const active = document.activeElement;
   if (!active || !active.classList?.contains("answer-button")) return;
-  let keyboardFocus = false;
-  try { keyboardFocus = active.matches(":focus-visible"); } catch {}
-  if (!keyboardFocus) active.blur();
+  if (!keyboardNavigation) active.blur();
 }
 
 function render(attemptId) {
@@ -1019,6 +1038,7 @@ function handleAnswerKeys(event) {
 }
 
 function initialise() {
+  trackInputModality();
   document.addEventListener("click", handleClick);
   document.addEventListener("submit", savePlayerName);
   document.addEventListener("keydown", handleAnswerKeys);
