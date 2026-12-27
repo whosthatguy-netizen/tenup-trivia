@@ -129,10 +129,10 @@ test('new visitor snapshot skips per-player lookups and matches the empty snapsh
   assert.match(String(newbie.headers['Set-Cookie']), /tenup_player=/);
   assert.deepEqual(newbie.json, reference.json);
   assert.deepEqual(Object.keys(newbie.json), ['displayName', 'dailyChallenge', 'dailyState', 'practiceState', 'stats', 'categoryStats', 'rankings']);
-  // Before: rate limit + challenge + stats + practice session + profile + category stats + daily state + attempts + profiles = 9.
-  assert.equal(referenceQueries, 9);
-  // After: rate limit + challenge + attempts + profiles = 4 (and 1 once shared data is cached).
-  assert.deepEqual(fake.calls, ['tenup_rate_limit', 'tenup_get_daily_challenge', 'tenup_daily_attempts', 'tenup_player_profiles']);
+  // Before: rate limit + challenge + stats + practice session + profile + category stats + daily state + attempts + profiles + option-order lookup = 10.
+  assert.equal(referenceQueries, 10);
+  // After: rate limit + challenge + attempts + profiles + option-order lookup = 5 (and 1 once shared data is cached).
+  assert.deepEqual(fake.calls, ['tenup_rate_limit', 'tenup_get_daily_challenge', 'tenup_daily_attempts', 'tenup_player_profiles', 'tenup_questions']);
 
   fake.calls.length = 0;
   await call(handler, {});

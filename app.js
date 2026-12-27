@@ -230,6 +230,83 @@ function identityOptionOrders(length) {
   return Array.from({ length }, () => [0, 1, 2, 3]);
 }
 
+// Deterministic option order. The stored questions keep the correct answer in slot B far too
+// often (every question of the Dec 26 Daily Ten), so each question's options are rotated at
+// render time. The rotation is seeded by the quiz (date + challenge, or practice session) so
+// every player sees the same order, and the rotations within one quiz are balanced across
+// A/B/C/D with no rotation repeated three times in a row. Answers stay stored-index based:
+// optionOrders[q][displayedPosition] = stored option index, so scoring is unchanged.
+function hashSeed(text) {
+  let hash = 2166136261;
+  const value = String(text);
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function seededRandom(seed) {
+  let a = seed >>> 0;
+  return function next() {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function seededShuffle(items, random) {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function hasLongRun(values, limit = 3) {
+  let run = 1;
+  for (let i = 1; i < values.length; i += 1) {
+    run = values[i] === values[i - 1] ? run + 1 : 1;
+    if (run >= limit) return true;
+  }
+  return false;
+}
+
+function balancedRotations(length, seedText) {
+  const base = Array.from({ length }, (_, index) => index % 4);
+  const random = seededRandom(hashSeed(seedText));
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const candidate = seededShuffle(base, random);
+    if (!hasLongRun(candidate)) return candidate;
+  }
+  return base;
+}
+
+function rotatedOptionOrder(rotation) {
+  return [0, 1, 2, 3].map((displayIndex) => (displayIndex + rotation) % 4);
+}
+
+function isOptionPermutation(order) {
+  return Array.isArray(order) && order.length === 4 && [0, 1, 2, 3].every((value) => order.includes(value));
+}
+
+// Prefer the balanced order computed by the server (which knows the correct answer without
+// revealing it). Fall back to a seeded rotation if an older response has no order.
+function optionOrdersFor(questions, seedText) {
+  if (Array.isArray(questions) && questions.length && questions.every((question) => isOptionPermutation(question.optionOrder))) {
+    return questions.map((question) => question.optionOrder.map(Number));
+  }
+  return balancedOptionOrders(questions, seedText);
+}
+
+function balancedOptionOrders(questions, seedText) {
+  if (!Array.isArray(questions) || questions.length === 0) return identityOptionOrders(0);
+  const rotations = balancedRotations(questions.length, seedText);
+  return questions.map((question, index) => rotatedOptionOrder(rotations[index]));
+}
+
 async function apiRequest(url, options = {}) {
   const headers = { Accept: "application/json", ...options.headers };
   const request = { ...options, headers, credentials: "same-origin" };
@@ -288,7 +365,7 @@ function gameFromDaily(challenge, dailyState) {
     date: challenge.date,
     status: dailyState.status,
     questionIds,
-    optionOrders: identityOptionOrders(questions.length),
+    optionOrders: optionOrdersFor(challenge.questions, `daily:${challenge.date || ""}:${challenge.id || dailyState.id}:${questions.map((question) => question.id).join(",")}`),
     answers,
     index: next === -1 ? questions.length - 1 : next,
     startedAt: Date.parse(dailyState.startedAt) || Date.now(),
@@ -307,7 +384,7 @@ function gameFromPractice(practiceState) {
     date: null,
     status: practiceState.completedAt ? "completed" : "in_progress",
     questionIds,
-    optionOrders: identityOptionOrders(questions.length),
+    optionOrders: optionOrdersFor(practiceState.questions, `practice:${practiceState.id}:${questions.map((question) => question.id).join(",")}`),
     answers,
     index: next === -1 ? questions.length - 1 : next,
     startedAt: Date.parse(practiceState.startedAt) || Date.now(),
@@ -745,6 +822,16 @@ function renderRankings() {
   return `<section class="page" aria-labelledby="rankings-title"><div class="page-intro"><div class="section-kicker">Server-verified scores</div><h1 class="screen-title" id="rankings-title">Rankings</h1><p>Highest score ranks first. Tied scores are ordered by fastest completion time (minutes:seconds).</p></div><div class="panel rankings-card"><div class="rankings-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0ZM7 7H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></svg></div><h2>Today’s daily leaderboard</h2><p>${leaderboardData.total || 0} completed ${leaderboardData.total === 1 ? "score" : "scores"} recorded</p>${apiError ? `<p class="result-status" role="alert">${escapeHtml(apiError)}</p>` : rows}</div>${profileEditorMarkup()}</section>`;
 }
 
+// Never leave an answer option focused unless the player moved there with the keyboard.
+// A focused option draws an outline that looks like the answer is pre-selected.
+function releaseStaleAnswerFocus() {
+  const active = document.activeElement;
+  if (!active || !active.classList?.contains("answer-button")) return;
+  let keyboardFocus = false;
+  try { keyboardFocus = active.matches(":focus-visible"); } catch {}
+  if (!keyboardFocus) active.blur();
+}
+
 function render(attemptId) {
   setNavigation(currentRoute);
   // Keep the SEO "explore" block out of the way while a daily or practice game is in progress.
@@ -754,7 +841,10 @@ function render(attemptId) {
   else if (currentRoute === "practice") screen.innerHTML = renderPractice();
   else if (currentRoute === "rankings") screen.innerHTML = renderRankings();
   else if (currentRoute === "stats") screen.innerHTML = renderStats();
-  else if (currentRoute === "game") screen.innerHTML = renderGame();
+  else if (currentRoute === "game") {
+    screen.innerHTML = renderGame();
+    releaseStaleAnswerFocus();
+  }
   else if (currentRoute === "results") {
     const attempt = attemptId ? state.attempts.find((entry) => entry.id === attemptId) : currentAttempt();
     screen.innerHTML = renderResults(attempt);

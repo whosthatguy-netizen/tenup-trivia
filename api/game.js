@@ -16,6 +16,53 @@ const {
   sendJson,
   verifySameOrigin,
 } = require("./_lib/server");
+const { balancedOptionOrders } = require("./_lib/option-order");
+
+
+// Attach a balanced display order to each question. Reads only id + correct_index with the
+// server's service role; the correct index itself is never copied into the response.
+// Correct indexes per question set, cached like the shared challenge so warm instances do not
+// re-read them on every request. Never sent to the browser.
+const CORRECT_INDEX_TTL_MS = 10 * 60 * 1000;
+const correctIndexCache = new Map();
+async function correctIndexesFor(supabase, ids) {
+  const key = ids.join(",");
+  const now = Date.now();
+  const cached = correctIndexCache.get(key);
+  if (cached && cached.expiresAt > now) return cached.value;
+  const { data, error } = await supabase.from("tenup_questions").select("id, correct_index").in("id", ids);
+  if (error || !Array.isArray(data)) return null;
+  const value = new Map(data.map((row) => [row.id, row.correct_index]));
+  for (const [k, entry] of correctIndexCache) if (entry.expiresAt <= now) correctIndexCache.delete(k);
+  if (correctIndexCache.size > 200) correctIndexCache.clear();
+  correctIndexCache.set(key, { value, expiresAt: now + CORRECT_INDEX_TTL_MS });
+  return value;
+}
+
+async function withOptionOrders(supabase, container, seedPrefix) {
+  const questions = container?.questions;
+  if (!Array.isArray(questions) || !questions.length) return container;
+  try {
+    const ids = questions.map((question) => question.id);
+    const correctById = await correctIndexesFor(supabase, ids);
+    if (!correctById) return container;
+    const seed = `${seedPrefix}:${container.date || ""}:${container.id || ""}:${ids.join(",")}`;
+    const orders = balancedOptionOrders(questions, correctById, seed);
+    if (!orders) return container;
+    return { ...container, questions: questions.map((question, index) => ({ ...question, optionOrder: orders[index] })) };
+  } catch {
+    return container;
+  }
+}
+
+async function snapshotWithOptionOrders(supabase, snapshot) {
+  if (!snapshot || typeof snapshot !== "object") return snapshot;
+  const [dailyChallenge, practiceState] = await Promise.all([
+    snapshot.dailyChallenge ? withOptionOrders(supabase, snapshot.dailyChallenge, "daily") : snapshot.dailyChallenge,
+    snapshot.practiceState ? withOptionOrders(supabase, snapshot.practiceState, "practice") : snapshot.practiceState,
+  ]);
+  return { ...snapshot, dailyChallenge, practiceState };
+}
 
 function unwrap(result, context) {
   if (result.error) {
@@ -193,7 +240,7 @@ async function handleGet(req, res, supabase, playerId, newVisitor = false) {
   const load = newVisitor ? getNewVisitorSnapshot : getSnapshot;
   const snapshot = await load(supabase, playerId, view === "rankings", challengeId || null);
   if (challengeId && !snapshot.dailyChallenge) throw new ApiError("That challenge is no longer available.", 404);
-  return sendJson(res, 200, snapshot);
+  return sendJson(res, 200, await snapshotWithOptionOrders(supabase, snapshot));
 }
 
 async function handlePost(req, res, supabase, playerId) {
@@ -226,7 +273,7 @@ async function handlePost(req, res, supabase, playerId) {
       p_player_id: playerId,
       p_challenge_id: challenge.id,
     }), "daily_start_failed");
-    return sendJson(res, 200, { dailyChallenge: challenge, dailyState });
+    return sendJson(res, 200, { dailyChallenge: await withOptionOrders(supabase, challenge, "daily"), dailyState });
   }
 
   if (action === "start-practice") {
@@ -243,7 +290,7 @@ async function handlePost(req, res, supabase, playerId) {
       p_category: category,
       p_difficulty: difficulty,
     }), "practice_start_failed");
-    return sendJson(res, 200, { practiceState });
+    return sendJson(res, 200, { practiceState: await withOptionOrders(supabase, practiceState, "practice") });
   }
 
   const mode = body.mode;
@@ -284,4 +331,4 @@ module.exports = async function gameApi(req, res) {
   }
 };
 
-module.exports.clearCaches = clearCaches;
+module.exports.clearCaches = () => { clearCaches(); correctIndexCache.clear(); };
