@@ -184,8 +184,21 @@ button:disabled { cursor: not-allowed; }
   .answer-button:not(:disabled):hover { border-color: color-mix(in srgb, var(--category, #a98bea) 72%, white); transform: translateY(-1px); }
 }
 .answer-button { -webkit-tap-highlight-color: transparent; }
-/* Pointer focus must never look like a chosen answer. Keyboard focus keeps a visible ring. */
-.answer-button:focus:not(:focus-visible) { outline: none; }
+/* An answer must never look selected before the player answers. Touch browsers (including iOS
+   Safari and third-party iOS browsers) can leave :hover, :focus or :focus-visible on the option
+   that appears under the finger after tapping Play, so unanswered options never draw a focus
+   outline or hover border. Keyboard focus keeps a visible ring only after keyboard navigation
+   (html.keyboard-nav is set by app.js on Tab). Answered options still show correct/wrong. */
+.answer-button:focus, .answer-button:focus-visible { outline: none; }
+html.keyboard-nav .answer-button:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+@media (hover: none), (pointer: coarse) {
+  .answer-button:not(.is-correct):not(.is-wrong):hover,
+  .answer-button:not(.is-correct):not(.is-wrong):focus,
+  .answer-button:not(.is-correct):not(.is-wrong):active {
+    border-color: rgb(230 218 255 / 18%);
+    transform: none;
+  }
+}
 .answer-letter { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; background: rgb(255 255 255 / 9%); color: #dcd0f4; font-size: 14px; font-weight: 900; }
 .answer-button.is-correct { border-color: #48e2a0; background: linear-gradient(135deg, #176848, #124b46); color: #fff; animation: answer-pop .28s ease-out; }
 .answer-button.is-correct .answer-letter { background: rgb(255 255 255 / 15%); color: #d5ffeb; }

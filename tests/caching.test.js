@@ -201,8 +201,11 @@ test('vercel.json keeps routing config and adds safe cache headers', () => {
   assert.equal(apiIndex, rules.length - 1, 'API rule must come last so it wins');
   assert.equal(rules[apiIndex][1], 'no-store');
   const assets = rules.find(([source]) => source.includes('css|js'));
-  assert.match(assets[1], /max-age=3600/);
-  assert.match(assets[1], /s-maxage=86400/);
-  assert.match(assets[1], /stale-while-revalidate=604800/);
-  assert.match(rules[0][1], /s-maxage=3600/);
+  // Returning players must revalidate HTML and scripts on every load, otherwise a cached
+  // pre-deploy app.js keeps showing the stored (mostly B) answer order.
+  for (const [, value] of rules.filter(([source]) => !source.startsWith('/api'))) {
+    assert.match(value, /max-age=0/);
+    assert.match(value, /must-revalidate/);
+    assert.doesNotMatch(value, /stale-while-revalidate/);
+  }
 });

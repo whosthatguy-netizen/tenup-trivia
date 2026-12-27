@@ -10,7 +10,7 @@ const HUBS = ['pub-trivia-questions.html', 'hard-trivia-questions.html', 'family
 test('every 25-question hub offers Host / Print Mode with show-all and print buttons', () => {
   for (const file of HUBS) {
     const html = read(file);
-    assert.match(html, /<script src="\/host-mode\.js" defer><\/script>/, file + ' missing host-mode.js');
+    assert.match(html, /<script src="\/host-mode\.js(\?v=[0-9a-f]+)?" defer><\/script>/, file + ' missing host-mode.js');
     const tools = html.match(/<section class="host-tools"[\s\S]*?<\/section>/)?.[0];
     assert.ok(tools, file + ' missing host tools');
     assert.match(tools, /Host \/ Print Mode/, file + ' missing Host / Print Mode label');

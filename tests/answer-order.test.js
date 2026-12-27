@@ -146,7 +146,10 @@ test("answer hover styling only applies on devices with a real pointer", () => {
     const openMedia = before.lastIndexOf("@media");
     const segment = openMedia >= 0 ? before.slice(openMedia) : "";
     const inside = openMedia >= 0 && (segment.split("{").length - 1) > (segment.split("}").length - 1);
-    assert.ok(inside && /hover:\s*hover/.test(segment.slice(0, segment.indexOf("{"))), `hover rule not gated by (hover: hover): ${rule}`);
+    const media = segment.slice(0, segment.indexOf("{"));
+    // Allowed: hover styling gated to real pointers, or the touch reset that cancels sticky hover.
+    const touchReset = /hover:\s*none/.test(media) && /:not\(\.is-correct\)/.test(rule);
+    assert.ok(inside && (/hover:\s*hover/.test(media) || touchReset), `hover rule not gated by (hover: hover): ${rule}`);
   }
   const libraryHover = css.indexOf(".library-options button:hover");
   if (libraryHover >= 0) {
