@@ -70,6 +70,11 @@ const BONUS_QUIZZES = [
   { name: "Insects", category: "science", href: "/insect-trivia-quiz" },
   { name: "Aviation", category: "science", href: "/aviation-trivia-quiz" },
   { name: "Famous Explorers", category: "history", href: "/famous-explorers-quiz" },
+  { name: "Christmas", category: "food", href: "/christmas-trivia-quiz" },
+  { name: "Basketball", category: "sports", href: "/basketball-trivia-quiz" },
+  { name: "Soccer", category: "sports", href: "/soccer-trivia-quiz" },
+  { name: "Cats", category: "science", href: "/cat-trivia-quiz" },
+  { name: "Ancient Egypt", category: "history", href: "/ancient-egypt-trivia-quiz" },
 ];
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
 const QUESTION_BY_ID = new Map();
