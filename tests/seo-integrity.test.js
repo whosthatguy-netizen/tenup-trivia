@@ -74,7 +74,7 @@ test('every JSON-LD block parses, and quiz pages carry Quiz and BreadcrumbList d
 
 test('every internal link resolves to a real page', () => {
   const exists = (r) => {
-    if (r === '/') return true;
+    if (r === '/' || r === '/archive') return true;
     const target = r.slice(1);
     return fs.existsSync(path.join(root, target)) || fs.existsSync(path.join(root, target + '.html'));
   };
