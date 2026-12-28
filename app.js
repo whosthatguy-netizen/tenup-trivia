@@ -676,6 +676,101 @@ function createConfetti() {
   window.setTimeout(() => wrapper.remove(), 3600);
 }
 
+const BROWSER_STATS_KEY = "tenup.dailyStats.v1";
+
+function validStatsDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T12:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function previousStatsDate(value) {
+  const date = new Date(value + "T12:00:00Z");
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+function summarizeBrowserGames(games, today = todayKey()) {
+  const days = Object.keys(games).sort();
+  let longest = 0;
+  let run = 0;
+  let total = 0;
+  let previous = null;
+  for (const day of days) {
+    run = previous && previousStatsDate(day) === previous ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    total += games[day];
+    previous = day;
+  }
+  let cursor = Object.prototype.hasOwnProperty.call(games, today) ? today : previousStatsDate(today);
+  let current = 0;
+  while (Object.prototype.hasOwnProperty.call(games, cursor)) {
+    current += 1;
+    cursor = previousStatsDate(cursor);
+  }
+  return {
+    currentStreak: current,
+    bestStreak: longest,
+    gamesPlayed: days.length,
+    averageScore: days.length ? Math.round((total / days.length) * 10) / 10 : 0
+  };
+}
+
+function browserDailyStats(attempt) {
+  if (!attempt || attempt.mode !== "daily" || !validStatsDate(attempt.date) ||
+      !Number.isInteger(attempt.score) || attempt.score < 0 || attempt.score > 10) return null;
+
+  const games = Object.create(null);
+  const add = (item) => {
+    if (item && item.mode === "daily" && validStatsDate(item.date) &&
+        Number.isInteger(item.score) && item.score >= 0 && item.score <= 10) {
+      games[item.date] = item.score;
+    }
+  };
+  let stored = null;
+  let available = true;
+  try {
+    stored = JSON.parse(window.localStorage.getItem(BROWSER_STATS_KEY) || "null");
+  } catch {
+    // Corrupt data is rebuilt below; blocked storage is detected on write.
+  }
+  if (stored && stored.games && typeof stored.games === "object" && !Array.isArray(stored.games)) {
+    for (const [date, score] of Object.entries(stored.games)) add({ mode: "daily", date, score });
+  }
+  // Include previously completed daily games from this player's existing profile.
+  for (const item of dailyAttempts()) add(item);
+  add(attempt);
+
+  const summary = summarizeBrowserGames(games);
+  try {
+    window.localStorage.setItem(BROWSER_STATS_KEY, JSON.stringify({ version: 1, games, ...summary }));
+  } catch {
+    available = false;
+  }
+  return { ...summary, available };
+}
+
+function browserStatsMarkup(attempt) {
+  const stats = browserDailyStats(attempt);
+  if (!stats) return "";
+  const note = stats.available
+    ? "Saved in this browser. Completing the Daily Ten on consecutive days builds your streak; practice games are not counted."
+    : "This browser could not save these stats. They are still available from your game profile.";
+  return '<section class="panel result-extra browser-stats" aria-labelledby="browser-stats-title">' +
+    '<h2 id="browser-stats-title">Your daily stats</h2><div class="stats-grid">' +
+    '<div class="stat-card"><strong>' + stats.currentStreak + '</strong><span>Current streak</span></div>' +
+    '<div class="stat-card"><strong>' + stats.bestStreak + '</strong><span>Best streak</span></div>' +
+    '<div class="stat-card"><strong>' + stats.gamesPlayed + '</strong><span>Games played</span></div>' +
+    '<div class="stat-card"><strong>' + stats.averageScore + '/10</strong><span>Average score</span></div>' +
+    '</div><p class="stats-panel-subtitle">' + note + '</p></section>' +
+    '<nav class="panel result-extra" aria-labelledby="play-next-title"><h2 id="play-next-title">Play next</h2><div class="explore-grid">' +
+    '<a href="/world-war-2-trivia-quiz">World War II trivia quiz</a>' +
+    '<a href="/tv-trivia-quiz">TV show trivia quiz</a>' +
+    '<a href="/space-trivia-quiz">Space and astronomy quiz</a>' +
+    '<a href="/archive">Past Daily Ten games</a>' +
+    '<a href="/trivia">Browse all trivia quizzes</a></div></nav>';
+}
+
 function renderResults(attempt = currentAttempt()) {
   if (!attempt) return renderHome();
   const questions = attempt.questionIds ? getGameQuestions({ questionIds: attempt.questionIds }) : [];
@@ -701,6 +796,7 @@ function renderResults(attempt = currentAttempt()) {
       <div class="result-actions"><button class="action-button primary-action" type="button" data-action="copy-results">Copy Results</button><button class="action-button" type="button" data-action="share-results">Share Results</button>${attempt.mode === "daily" && attempt.challengeId ? '<button class="action-button" type="button" data-action="challenge-friend">Challenge a Friend</button>' : ""}</div>
       <p class="result-status" id="share-status" role="status" aria-live="polite"></p>
     </div>
+    ${attempt.mode === "daily" ? browserStatsMarkup(attempt) : ""}
     ${attempt.mode === "daily" ? profileEditorMarkup() : ""}
     ${categoryBreakdown}
     <p class="page-footer">Your completed score is verified by TenUp and saved to your private player profile. Practice results do not affect your daily streak.</p>

@@ -551,3 +551,5 @@ body[data-print-mode="questions"] .answer-key,body[data-print-mode="questions"] 
 .desktop-nav a:hover,.desktop-nav a:focus-visible{background:rgb(255 255 255 / 6%);color:var(--white)}
 .topnav{flex-wrap:wrap}
 @media print{.related-quizzes{display:none}}
+.browser-stats .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:600px){.browser-stats .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
