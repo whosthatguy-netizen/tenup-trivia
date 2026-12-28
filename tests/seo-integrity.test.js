@@ -88,8 +88,8 @@ test('every internal link resolves to a real page', () => {
   for (const m of read('app.js').matchAll(/href: "(\/[^"]+)"/g)) assert.ok(exists(m[1]), 'app.js broken link ' + m[1]);
 });
 
-test('every indexable page is in sitemap.xml with a lastmod date', () => {
-  const sitemap = read('sitemap.xml');
+test('every indexable page is in pages-sitemap.xml with a lastmod date', () => {
+  const sitemap = read('pages-sitemap.xml');
   const entries = new Map([...sitemap.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)].map((m) => [m[1], m[2]]));
   for (const file of pages) {
     const html = read(file);
@@ -129,7 +129,7 @@ test('library totals: 61 bonus quizzes, 610 questions and 74 indexable pages', (
   const questions = quizzes.reduce((n, f) => n + (read(f).match(/<section\b[^>]*\bdata-question\b/g) || []).length, 0);
   assert.equal(questions, 610, 'bonus question count');
   assert.equal(pages.filter((f) => !isNoindex(read(f))).length, 74, 'indexable page count');
-  assert.equal((read('sitemap.xml').match(/<loc>/g) || []).length, 74, 'sitemap URL count');
+  assert.equal((read('pages-sitemap.xml').match(/<loc>/g) || []).length, 74, 'sitemap URL count');
   const list = JSON.parse(read('trivia.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'ItemList');
   assert.equal(list.itemListElement.length, 61, 'ItemList covers every quiz');
 });

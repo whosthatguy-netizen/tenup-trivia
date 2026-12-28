@@ -1,0 +1,854 @@
+{
+ "/80s-90s-trivia-quiz": {
+  "group": "ent",
+  "cluster": "cluster-ent",
+  "hub": "/pop-culture-trivia",
+  "related": [
+   "/90s-trivia-questions",
+   "/classic-video-game-trivia-quiz",
+   "/movie-trivia",
+   "/music-trivia",
+   "/pop-culture-trivia",
+   "/tv-trivia-quiz"
+  ]
+ },
+ "/90s-trivia-questions": {
+  "group": "ent",
+  "cluster": "cluster-ent",
+  "hub": "/pop-culture-trivia",
+  "related": [
+   "/80s-90s-trivia-quiz",
+   "/classic-video-game-trivia-quiz",
+   "/movie-trivia",
+   "/music-trivia",
+   "/pop-culture-trivia",
+   "/tv-trivia-quiz"
+  ]
+ },
+ "/american-history-quiz": {
+  "group": "history",
+  "cluster": "cluster-hist",
+  "hub": "/history-quiz",
+  "related": [
+   "/famous-explorers-quiz",
+   "/history-quiz",
+   "/us-constitution-quiz",
+   "/us-presidents-quiz",
+   "/world-war-1-trivia-quiz",
+   "/world-war-2-trivia-quiz"
+  ]
+ },
+ "/ancient-egypt-trivia-quiz": {
+  "group": "ancient",
+  "cluster": "cluster-hist",
+  "hub": "/ancient-history-quiz",
+  "related": [
+   "/ancient-history-quiz",
+   "/bible-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/greek-mythology-quiz",
+   "/norse-mythology-quiz"
+  ]
+ },
+ "/ancient-history-quiz": {
+  "group": "ancient",
+  "cluster": "cluster-hist",
+  "hub": "/ancient-history-quiz",
+  "related": [
+   "/ancient-egypt-trivia-quiz",
+   "/bible-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/greek-mythology-quiz",
+   "/norse-mythology-quiz"
+  ]
+ },
+ "/animal-trivia-quiz": {
+  "group": "nature",
+  "cluster": "cluster-sci",
+  "hub": "/animal-trivia-quiz",
+  "related": [
+   "/bird-trivia-quiz",
+   "/cat-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/dog-trivia-quiz",
+   "/human-body-quiz",
+   "/insect-trivia-quiz",
+   "/ocean-trivia-quiz"
+  ]
+ },
+ "/art-history-quiz": {
+  "group": "arts",
+  "cluster": "cluster-hist",
+  "hub": "/literature-trivia-quiz",
+  "related": [
+   "/bible-trivia-quiz",
+   "/greek-mythology-quiz",
+   "/literature-trivia-quiz",
+   "/shakespeare-trivia-quiz"
+  ]
+ },
+ "/aviation-trivia-quiz": {
+  "group": "science",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/human-body-quiz",
+   "/inventions-trivia-quiz",
+   "/math-trivia-quiz",
+   "/periodic-table-quiz",
+   "/science-quiz",
+   "/solar-system-quiz",
+   "/space-trivia-quiz"
+  ]
+ },
+ "/baseball-trivia-quiz": {
+  "group": "sports",
+  "cluster": "cluster-fun",
+  "hub": "/sports-trivia",
+  "related": [
+   "/basketball-trivia-quiz",
+   "/olympics-trivia-quiz",
+   "/soccer-trivia-quiz",
+   "/sports-trivia"
+  ]
+ },
+ "/basketball-trivia-quiz": {
+  "group": "sports",
+  "cluster": "cluster-fun",
+  "hub": "/sports-trivia",
+  "related": [
+   "/baseball-trivia-quiz",
+   "/olympics-trivia-quiz",
+   "/soccer-trivia-quiz",
+   "/sports-trivia"
+  ]
+ },
+ "/bible-trivia-quiz": {
+  "group": "arts",
+  "cluster": "cluster-hist",
+  "hub": "/literature-trivia-quiz",
+  "related": [
+   "/ancient-egypt-trivia-quiz",
+   "/ancient-history-quiz",
+   "/art-history-quiz",
+   "/dinosaur-trivia-quiz",
+   "/greek-mythology-quiz",
+   "/literature-trivia-quiz",
+   "/norse-mythology-quiz",
+   "/shakespeare-trivia-quiz"
+  ]
+ },
+ "/bird-trivia-quiz": {
+  "group": "nature",
+  "cluster": "cluster-sci",
+  "hub": "/animal-trivia-quiz",
+  "related": [
+   "/animal-trivia-quiz",
+   "/cat-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/dog-trivia-quiz",
+   "/human-body-quiz",
+   "/insect-trivia-quiz",
+   "/ocean-trivia-quiz"
+  ]
+ },
+ "/cat-trivia-quiz": {
+  "group": "nature",
+  "cluster": "cluster-sci",
+  "hub": "/animal-trivia-quiz",
+  "related": [
+   "/animal-trivia-quiz",
+   "/bird-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/dog-trivia-quiz",
+   "/human-body-quiz",
+   "/insect-trivia-quiz",
+   "/ocean-trivia-quiz"
+  ]
+ },
+ "/christmas-trivia-quiz": {
+  "group": "holidays",
+  "cluster": "cluster-fun",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/family-trivia-questions",
+   "/food-trivia",
+   "/food-trivia-quiz",
+   "/halloween-trivia-quiz",
+   "/holiday-trivia-quiz"
+  ]
+ },
+ "/classic-video-game-trivia-quiz": {
+  "group": "ent",
+  "cluster": "cluster-ent",
+  "hub": "/pop-culture-trivia",
+  "related": [
+   "/80s-90s-trivia-quiz",
+   "/90s-trivia-questions",
+   "/movie-trivia",
+   "/music-trivia",
+   "/pop-culture-trivia",
+   "/tv-trivia-quiz"
+  ]
+ },
+ "/dinosaur-trivia-quiz": {
+  "group": "ancient",
+  "cluster": "cluster-hist",
+  "hub": "/ancient-history-quiz",
+  "related": [
+   "/ancient-egypt-trivia-quiz",
+   "/ancient-history-quiz",
+   "/animal-trivia-quiz",
+   "/bible-trivia-quiz",
+   "/bird-trivia-quiz",
+   "/cat-trivia-quiz",
+   "/dog-trivia-quiz",
+   "/greek-mythology-quiz",
+   "/human-body-quiz",
+   "/insect-trivia-quiz",
+   "/norse-mythology-quiz",
+   "/ocean-trivia-quiz"
+  ]
+ },
+ "/dog-trivia-quiz": {
+  "group": "nature",
+  "cluster": "cluster-sci",
+  "hub": "/animal-trivia-quiz",
+  "related": [
+   "/animal-trivia-quiz",
+   "/bird-trivia-quiz",
+   "/cat-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/human-body-quiz",
+   "/insect-trivia-quiz",
+   "/ocean-trivia-quiz"
+  ]
+ },
+ "/easy-trivia-questions": {
+  "group": "general",
+  "cluster": "cluster-general",
+  "hub": "/general-knowledge-trivia",
+  "related": [
+   "/family-trivia-questions",
+   "/general-knowledge-quiz",
+   "/general-knowledge-trivia",
+   "/hard-trivia-questions",
+   "/kids-trivia-questions",
+   "/pub-trivia-questions",
+   "/trivia-night",
+   "/wildcard-trivia"
+  ]
+ },
+ "/family-trivia-questions": {
+  "group": "groups",
+  "cluster": "cluster-general",
+  "hub": "/pub-trivia-questions",
+  "related": [
+   "/christmas-trivia-quiz",
+   "/easy-trivia-questions",
+   "/food-trivia",
+   "/food-trivia-quiz",
+   "/general-knowledge-trivia",
+   "/halloween-trivia-quiz",
+   "/hard-trivia-questions",
+   "/holiday-trivia-quiz",
+   "/kids-trivia-questions",
+   "/pub-trivia-questions",
+   "/trivia-night"
+  ]
+ },
+ "/famous-explorers-quiz": {
+  "group": "history",
+  "cluster": "cluster-hist",
+  "hub": "/history-quiz",
+  "related": [
+   "/american-history-quiz",
+   "/history-quiz",
+   "/us-constitution-quiz",
+   "/us-presidents-quiz",
+   "/world-war-1-trivia-quiz",
+   "/world-war-2-trivia-quiz"
+  ]
+ },
+ "/food-trivia-quiz": {
+  "group": "holidays",
+  "cluster": "cluster-fun",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/christmas-trivia-quiz",
+   "/family-trivia-questions",
+   "/food-trivia",
+   "/halloween-trivia-quiz",
+   "/holiday-trivia-quiz"
+  ]
+ },
+ "/food-trivia": {
+  "group": "holidays",
+  "cluster": "cluster-fun",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/christmas-trivia-quiz",
+   "/family-trivia-questions",
+   "/food-trivia-quiz",
+   "/halloween-trivia-quiz",
+   "/holiday-trivia-quiz"
+  ]
+ },
+ "/general-knowledge-quiz": {
+  "group": "general",
+  "cluster": "cluster-general",
+  "hub": "/general-knowledge-trivia",
+  "related": [
+   "/easy-trivia-questions",
+   "/general-knowledge-trivia",
+   "/hard-trivia-questions",
+   "/kids-trivia-questions",
+   "/wildcard-trivia"
+  ]
+ },
+ "/general-knowledge-trivia": {
+  "group": "general",
+  "cluster": "cluster-general",
+  "hub": "/general-knowledge-trivia",
+  "related": [
+   "/easy-trivia-questions",
+   "/family-trivia-questions",
+   "/general-knowledge-quiz",
+   "/hard-trivia-questions",
+   "/kids-trivia-questions",
+   "/pub-trivia-questions",
+   "/trivia-night",
+   "/wildcard-trivia"
+  ]
+ },
+ "/geography-quiz": {
+  "group": "geo",
+  "cluster": "cluster-geo",
+  "hub": "/geography-quiz",
+  "related": [
+   "/us-national-parks-quiz",
+   "/us-states-quiz",
+   "/world-capitals-quiz",
+   "/world-flags-quiz",
+   "/world-landmarks-quiz"
+  ]
+ },
+ "/greek-mythology-quiz": {
+  "group": "ancient",
+  "cluster": "cluster-hist",
+  "hub": "/ancient-history-quiz",
+  "related": [
+   "/ancient-egypt-trivia-quiz",
+   "/ancient-history-quiz",
+   "/art-history-quiz",
+   "/bible-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/literature-trivia-quiz",
+   "/norse-mythology-quiz",
+   "/shakespeare-trivia-quiz"
+  ]
+ },
+ "/halloween-trivia-quiz": {
+  "group": "holidays",
+  "cluster": "cluster-fun",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/christmas-trivia-quiz",
+   "/family-trivia-questions",
+   "/food-trivia",
+   "/food-trivia-quiz",
+   "/holiday-trivia-quiz"
+  ]
+ },
+ "/hard-trivia-questions": {
+  "group": "general",
+  "cluster": "cluster-general",
+  "hub": "/general-knowledge-trivia",
+  "related": [
+   "/easy-trivia-questions",
+   "/family-trivia-questions",
+   "/general-knowledge-quiz",
+   "/general-knowledge-trivia",
+   "/kids-trivia-questions",
+   "/pub-trivia-questions",
+   "/trivia-night",
+   "/wildcard-trivia"
+  ]
+ },
+ "/history-quiz": {
+  "group": "history",
+  "cluster": "cluster-hist",
+  "hub": "/history-quiz",
+  "related": [
+   "/american-history-quiz",
+   "/famous-explorers-quiz",
+   "/us-constitution-quiz",
+   "/us-presidents-quiz",
+   "/world-war-1-trivia-quiz",
+   "/world-war-2-trivia-quiz"
+  ]
+ },
+ "/holiday-trivia-quiz": {
+  "group": "holidays",
+  "cluster": "cluster-fun",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/christmas-trivia-quiz",
+   "/family-trivia-questions",
+   "/food-trivia",
+   "/food-trivia-quiz",
+   "/halloween-trivia-quiz"
+  ]
+ },
+ "/human-body-quiz": {
+  "group": "nature",
+  "cluster": "cluster-sci",
+  "hub": "/animal-trivia-quiz",
+  "related": [
+   "/animal-trivia-quiz",
+   "/aviation-trivia-quiz",
+   "/bird-trivia-quiz",
+   "/cat-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/dog-trivia-quiz",
+   "/insect-trivia-quiz",
+   "/inventions-trivia-quiz",
+   "/math-trivia-quiz",
+   "/ocean-trivia-quiz",
+   "/periodic-table-quiz",
+   "/science-quiz",
+   "/solar-system-quiz",
+   "/space-trivia-quiz"
+  ]
+ },
+ "/insect-trivia-quiz": {
+  "group": "nature",
+  "cluster": "cluster-sci",
+  "hub": "/animal-trivia-quiz",
+  "related": [
+   "/animal-trivia-quiz",
+   "/bird-trivia-quiz",
+   "/cat-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/dog-trivia-quiz",
+   "/human-body-quiz",
+   "/ocean-trivia-quiz"
+  ]
+ },
+ "/inventions-trivia-quiz": {
+  "group": "science",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/aviation-trivia-quiz",
+   "/human-body-quiz",
+   "/math-trivia-quiz",
+   "/periodic-table-quiz",
+   "/science-quiz",
+   "/solar-system-quiz",
+   "/space-trivia-quiz"
+  ]
+ },
+ "/kids-trivia-questions": {
+  "group": "general",
+  "cluster": "cluster-general",
+  "hub": "/general-knowledge-trivia",
+  "related": [
+   "/easy-trivia-questions",
+   "/family-trivia-questions",
+   "/general-knowledge-quiz",
+   "/general-knowledge-trivia",
+   "/hard-trivia-questions",
+   "/pub-trivia-questions",
+   "/trivia-night",
+   "/wildcard-trivia"
+  ]
+ },
+ "/literature-trivia-quiz": {
+  "group": "arts",
+  "cluster": "cluster-hist",
+  "hub": "/literature-trivia-quiz",
+  "related": [
+   "/art-history-quiz",
+   "/bible-trivia-quiz",
+   "/greek-mythology-quiz",
+   "/shakespeare-trivia-quiz"
+  ]
+ },
+ "/math-trivia-quiz": {
+  "group": "science",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/aviation-trivia-quiz",
+   "/human-body-quiz",
+   "/inventions-trivia-quiz",
+   "/periodic-table-quiz",
+   "/science-quiz",
+   "/solar-system-quiz",
+   "/space-trivia-quiz"
+  ]
+ },
+ "/movie-trivia": {
+  "group": "ent",
+  "cluster": "cluster-ent",
+  "hub": "/pop-culture-trivia",
+  "related": [
+   "/80s-90s-trivia-quiz",
+   "/90s-trivia-questions",
+   "/classic-video-game-trivia-quiz",
+   "/music-trivia",
+   "/pop-culture-trivia",
+   "/tv-trivia-quiz"
+  ]
+ },
+ "/music-trivia": {
+  "group": "ent",
+  "cluster": "cluster-ent",
+  "hub": "/pop-culture-trivia",
+  "related": [
+   "/80s-90s-trivia-quiz",
+   "/90s-trivia-questions",
+   "/classic-video-game-trivia-quiz",
+   "/movie-trivia",
+   "/pop-culture-trivia",
+   "/tv-trivia-quiz"
+  ]
+ },
+ "/norse-mythology-quiz": {
+  "group": "ancient",
+  "cluster": "cluster-hist",
+  "hub": "/ancient-history-quiz",
+  "related": [
+   "/ancient-egypt-trivia-quiz",
+   "/ancient-history-quiz",
+   "/bible-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/greek-mythology-quiz"
+  ]
+ },
+ "/ocean-trivia-quiz": {
+  "group": "earth",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/animal-trivia-quiz",
+   "/bird-trivia-quiz",
+   "/cat-trivia-quiz",
+   "/dinosaur-trivia-quiz",
+   "/dog-trivia-quiz",
+   "/human-body-quiz",
+   "/insect-trivia-quiz",
+   "/science-quiz",
+   "/us-national-parks-quiz",
+   "/volcano-trivia-quiz",
+   "/weather-trivia-quiz"
+  ]
+ },
+ "/olympics-trivia-quiz": {
+  "group": "sports",
+  "cluster": "cluster-fun",
+  "hub": "/sports-trivia",
+  "related": [
+   "/baseball-trivia-quiz",
+   "/basketball-trivia-quiz",
+   "/soccer-trivia-quiz",
+   "/sports-trivia"
+  ]
+ },
+ "/periodic-table-quiz": {
+  "group": "science",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/aviation-trivia-quiz",
+   "/human-body-quiz",
+   "/inventions-trivia-quiz",
+   "/math-trivia-quiz",
+   "/science-quiz",
+   "/solar-system-quiz",
+   "/space-trivia-quiz"
+  ]
+ },
+ "/pop-culture-trivia": {
+  "group": "ent",
+  "cluster": "cluster-ent",
+  "hub": "/pop-culture-trivia",
+  "related": [
+   "/80s-90s-trivia-quiz",
+   "/90s-trivia-questions",
+   "/classic-video-game-trivia-quiz",
+   "/movie-trivia",
+   "/music-trivia",
+   "/tv-trivia-quiz"
+  ]
+ },
+ "/pub-trivia-questions": {
+  "group": "groups",
+  "cluster": "cluster-general",
+  "hub": "/pub-trivia-questions",
+  "related": [
+   "/easy-trivia-questions",
+   "/family-trivia-questions",
+   "/general-knowledge-trivia",
+   "/hard-trivia-questions",
+   "/kids-trivia-questions",
+   "/trivia-night"
+  ]
+ },
+ "/science-quiz": {
+  "group": "science",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/aviation-trivia-quiz",
+   "/human-body-quiz",
+   "/inventions-trivia-quiz",
+   "/math-trivia-quiz",
+   "/ocean-trivia-quiz",
+   "/periodic-table-quiz",
+   "/solar-system-quiz",
+   "/space-trivia-quiz",
+   "/us-national-parks-quiz",
+   "/volcano-trivia-quiz",
+   "/weather-trivia-quiz"
+  ]
+ },
+ "/shakespeare-trivia-quiz": {
+  "group": "arts",
+  "cluster": "cluster-hist",
+  "hub": "/literature-trivia-quiz",
+  "related": [
+   "/art-history-quiz",
+   "/bible-trivia-quiz",
+   "/greek-mythology-quiz",
+   "/literature-trivia-quiz"
+  ]
+ },
+ "/soccer-trivia-quiz": {
+  "group": "sports",
+  "cluster": "cluster-fun",
+  "hub": "/sports-trivia",
+  "related": [
+   "/baseball-trivia-quiz",
+   "/basketball-trivia-quiz",
+   "/olympics-trivia-quiz",
+   "/sports-trivia"
+  ]
+ },
+ "/solar-system-quiz": {
+  "group": "science",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/aviation-trivia-quiz",
+   "/human-body-quiz",
+   "/inventions-trivia-quiz",
+   "/math-trivia-quiz",
+   "/periodic-table-quiz",
+   "/science-quiz",
+   "/space-trivia-quiz"
+  ]
+ },
+ "/space-trivia-quiz": {
+  "group": "science",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/aviation-trivia-quiz",
+   "/human-body-quiz",
+   "/inventions-trivia-quiz",
+   "/math-trivia-quiz",
+   "/periodic-table-quiz",
+   "/science-quiz",
+   "/solar-system-quiz"
+  ]
+ },
+ "/sports-trivia": {
+  "group": "sports",
+  "cluster": "cluster-fun",
+  "hub": "/sports-trivia",
+  "related": [
+   "/baseball-trivia-quiz",
+   "/basketball-trivia-quiz",
+   "/olympics-trivia-quiz",
+   "/soccer-trivia-quiz"
+  ]
+ },
+ "/trivia-night": {
+  "group": "groups",
+  "cluster": "cluster-general",
+  "hub": "/pub-trivia-questions",
+  "related": [
+   "/easy-trivia-questions",
+   "/family-trivia-questions",
+   "/general-knowledge-trivia",
+   "/hard-trivia-questions",
+   "/kids-trivia-questions",
+   "/pub-trivia-questions"
+  ]
+ },
+ "/tv-trivia-quiz": {
+  "group": "ent",
+  "cluster": "cluster-ent",
+  "hub": "/pop-culture-trivia",
+  "related": [
+   "/80s-90s-trivia-quiz",
+   "/90s-trivia-questions",
+   "/classic-video-game-trivia-quiz",
+   "/movie-trivia",
+   "/music-trivia",
+   "/pop-culture-trivia"
+  ]
+ },
+ "/us-constitution-quiz": {
+  "group": "history",
+  "cluster": "cluster-hist",
+  "hub": "/history-quiz",
+  "related": [
+   "/american-history-quiz",
+   "/famous-explorers-quiz",
+   "/history-quiz",
+   "/us-presidents-quiz",
+   "/world-war-1-trivia-quiz",
+   "/world-war-2-trivia-quiz"
+  ]
+ },
+ "/us-national-parks-quiz": {
+  "group": "geo",
+  "cluster": "cluster-geo",
+  "hub": "/geography-quiz",
+  "related": [
+   "/geography-quiz",
+   "/ocean-trivia-quiz",
+   "/science-quiz",
+   "/us-states-quiz",
+   "/volcano-trivia-quiz",
+   "/weather-trivia-quiz",
+   "/world-capitals-quiz",
+   "/world-flags-quiz",
+   "/world-landmarks-quiz"
+  ]
+ },
+ "/us-presidents-quiz": {
+  "group": "history",
+  "cluster": "cluster-hist",
+  "hub": "/history-quiz",
+  "related": [
+   "/american-history-quiz",
+   "/famous-explorers-quiz",
+   "/history-quiz",
+   "/us-constitution-quiz",
+   "/world-war-1-trivia-quiz",
+   "/world-war-2-trivia-quiz"
+  ]
+ },
+ "/us-states-quiz": {
+  "group": "geo",
+  "cluster": "cluster-geo",
+  "hub": "/geography-quiz",
+  "related": [
+   "/geography-quiz",
+   "/us-national-parks-quiz",
+   "/world-capitals-quiz",
+   "/world-flags-quiz",
+   "/world-landmarks-quiz"
+  ]
+ },
+ "/volcano-trivia-quiz": {
+  "group": "earth",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/ocean-trivia-quiz",
+   "/science-quiz",
+   "/us-national-parks-quiz",
+   "/weather-trivia-quiz"
+  ]
+ },
+ "/weather-trivia-quiz": {
+  "group": "earth",
+  "cluster": "cluster-sci",
+  "hub": "/science-quiz",
+  "related": [
+   "/ocean-trivia-quiz",
+   "/science-quiz",
+   "/us-national-parks-quiz",
+   "/volcano-trivia-quiz"
+  ]
+ },
+ "/wildcard-trivia": {
+  "group": "general",
+  "cluster": "cluster-general",
+  "hub": "/general-knowledge-trivia",
+  "related": [
+   "/easy-trivia-questions",
+   "/general-knowledge-quiz",
+   "/general-knowledge-trivia",
+   "/hard-trivia-questions",
+   "/kids-trivia-questions"
+  ]
+ },
+ "/world-capitals-quiz": {
+  "group": "geo",
+  "cluster": "cluster-geo",
+  "hub": "/geography-quiz",
+  "related": [
+   "/geography-quiz",
+   "/us-national-parks-quiz",
+   "/us-states-quiz",
+   "/world-flags-quiz",
+   "/world-landmarks-quiz"
+  ]
+ },
+ "/world-flags-quiz": {
+  "group": "geo",
+  "cluster": "cluster-geo",
+  "hub": "/geography-quiz",
+  "related": [
+   "/geography-quiz",
+   "/us-national-parks-quiz",
+   "/us-states-quiz",
+   "/world-capitals-quiz",
+   "/world-landmarks-quiz"
+  ]
+ },
+ "/world-landmarks-quiz": {
+  "group": "geo",
+  "cluster": "cluster-geo",
+  "hub": "/geography-quiz",
+  "related": [
+   "/geography-quiz",
+   "/us-national-parks-quiz",
+   "/us-states-quiz",
+   "/world-capitals-quiz",
+   "/world-flags-quiz"
+  ]
+ },
+ "/world-war-1-trivia-quiz": {
+  "group": "history",
+  "cluster": "cluster-hist",
+  "hub": "/history-quiz",
+  "related": [
+   "/american-history-quiz",
+   "/famous-explorers-quiz",
+   "/history-quiz",
+   "/us-constitution-quiz",
+   "/us-presidents-quiz",
+   "/world-war-2-trivia-quiz"
+  ]
+ },
+ "/world-war-2-trivia-quiz": {
+  "group": "history",
+  "cluster": "cluster-hist",
+  "hub": "/history-quiz",
+  "related": [
+   "/american-history-quiz",
+   "/famous-explorers-quiz",
+   "/history-quiz",
+   "/us-constitution-quiz",
+   "/us-presidents-quiz",
+   "/world-war-1-trivia-quiz"
+  ]
+ }
+}

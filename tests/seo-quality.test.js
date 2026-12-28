@@ -12,7 +12,7 @@ test('quiz pages have unique titles, canonical URLs and descriptions',()=>{
 test('bonus quiz questions have four distinct choices, matching answer and source',()=>{
  for(const file of pages){const html=read(file);for(const q of html.matchAll(/<section\b[^>]*data-question\b[^>]*data-correct="([0-3])"[^>]*>([\s\S]*?)<\/section>/g)){const opts=[...q[2].matchAll(/data-choice="([0-3])"[^>]*>([^<]+)<\/button>/g)];assert.equal(opts.length,4,file);assert.equal(new Set(opts.map(x=>x[1])).size,4,file);assert.equal(new Set(opts.map(x=>x[2].trim().toLowerCase())).size,4,file);assert.equal(q[2].match(/<strong>([^<]+)<\/strong>/)?.[1],opts.find(x=>x[1]===q[1])[2],file+' answer mismatch');assert.match(q[2],/href="https:\/\//,file+' missing reference');}}
 });
-test('sitemap URLs resolve to static pages',()=>{for(const m of read('sitemap.xml').matchAll(/<loc>https:\/\/www\.tenuptrivia\.com\/([^<]*)<\/loc>/g)){assert.ok(fs.existsSync(path.join(root,m[1]?m[1]+'.html':'index.html')),m[0]);}});
+test('sitemap URLs resolve to static pages',()=>{for(const m of read('pages-sitemap.xml').matchAll(/<loc>https:\/\/www\.tenuptrivia\.com\/([^<]*)<\/loc>/g)){assert.ok(fs.existsSync(path.join(root,m[1]?m[1]+'.html':'index.html')),m[0]);}});
 
 test('each bonus round has exactly ten questions and no repeated prompts',()=>{
  const seen=new Map();

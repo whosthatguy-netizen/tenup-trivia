@@ -177,7 +177,7 @@ function layout({ title, description, canonical, robots, structuredData, body, a
   return "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n" +
     "<title>" + escapeHtml(title) + "</title>\n" +
     "<meta name=\"description\" content=\"" + escapeHtml(description) + "\">\n" +
-    (robots ? "<meta name=\"robots\" content=\"" + robots + "\">\n" : "") +
+    "<meta name=\"robots\" content=\"" + (robots || "index, follow, max-image-preview:large") + "\">\n" +
     (canonical ? "<link rel=\"canonical\" href=\"" + canonical + "\">\n<meta property=\"og:url\" content=\"" + canonical + "\">\n" : "") +
     "<meta property=\"og:title\" content=\"" + escapeHtml(title) + "\">\n" +
     "<meta property=\"og:description\" content=\"" + escapeHtml(description) + "\">\n" +
@@ -190,7 +190,7 @@ function layout({ title, description, canonical, robots, structuredData, body, a
     (structuredData ? "<script type=\"application/ld+json\">" + jsonLd(structuredData) + "<\/script>\n" : "") +
     (ads ? "<script async src=\"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4528292128115826\" crossorigin=\"anonymous\"></script>\n" : "") +
     "</head>\n<body>\n<div class=\"site-shell\">\n<header class=\"topbar\">\n<a class=\"brand\" href=\"/\" aria-label=\"TenUp home\"><span class=\"brand-word\">Ten<span>Up</span></span></a>\n" +
-    "<nav class=\"topnav\" aria-label=\"Main\"><a href=\"/\">Home</a><a href=\"/archive\">Daily archive</a><a href=\"/trivia\">Trivia library</a></nav>\n</header>\n" +
+    "<nav class=\"topnav\" aria-label=\"Main\"><a href=\"/\">Home</a><a href=\"/archive\">Daily archive</a><a href=\"/trivia\">Trivia library</a><a href=\"/trivia-night\">Trivia night</a></nav>\n</header>\n" +
     "<main class=\"page seo-page\">\n" + body + "\n</main>\n" +
     "<footer class=\"seo-footer\"><nav aria-label=\"Site information\"><a href=\"/\">Home</a> · <a href=\"/archive\">Daily archive</a> · <a href=\"/trivia\">Trivia library</a> · <a href=\"/trivia-study-guide\">Study guide</a> · <a href=\"/trivia-night\">Trivia night</a> · <a href=\"/embed-trivia\">Embed a quiz</a> · <a href=\"/how-to-play\">How to play</a> · <a href=\"/about\">About</a> · <a href=\"/editorial-policy\">Editorial policy</a> · <a href=\"/contact\">Contact</a> · <a href=\"/privacy\">Privacy</a> · <a href=\"/terms\">Terms</a></nav><p>© 2026 TenUp · Free daily trivia and quizzes</p></footer>\n" +
     "</div>\n</body>\n</html>\n";
@@ -309,6 +309,7 @@ function renderHubPage(days) {
     "<p>Only games that have already been played are added here. Today’s game is never listed, so the archive never spoils the current Daily Ten. A new day joins the archive after midnight Eastern Time.</p>\n" +
     "<p><a class=\"seo-cta\" href=\"/\">Play today’s Daily Ten</a>" + (latest ? " · <a href=\"" + archivePath(latest.date) + "\">See the most recent archived game</a>" : "") + "</p>\n" +
     (days.length ? months : "<p>No past games are available yet. Check back tomorrow.</p>") + "\n" +
+    '<h2>Browse trivia by topic</h2><div class="explore-grid"><a href="/world-war-2-trivia-quiz">World War II trivia quiz</a><a href="/tv-trivia-quiz">TV show trivia quiz</a><a href="/space-trivia-quiz">Space and astronomy quiz</a><a href="/history-quiz">History quizzes</a><a href="/science-quiz">Science quizzes</a><a href="/trivia-night">Printable trivia night pack</a></div>' +
     "<h2>Keep playing</h2>\n<p>Want more questions? Browse the <a href=\"/trivia\">trivia library</a>, test yourself with <a href=\"/general-knowledge-trivia\">general knowledge trivia questions</a>, or read the <a href=\"/trivia-study-guide\">trivia study guide</a>.</p>";
   const structuredData = {
     "@context": "https://schema.org",
@@ -336,8 +337,11 @@ function renderNotFoundPage() {
 
 function renderSitemap(days) {
   const latest = days.length ? days[days.length - 1].date : null;
-  const urls = [{ loc: SITE + "/archive", lastmod: latest ? addDays(latest, 1) : null }]
-    .concat(days.map((day) => ({ loc: SITE + archivePath(day.date), lastmod: addDays(day.date, 1) })));
+  // Archive pages received updated indexing metadata and topic links on this date.
+  const templateUpdated = "2026-12-28";
+  const modified = (date) => (date > templateUpdated ? date : templateUpdated);
+  const urls = [{ loc: SITE + "/archive", lastmod: latest ? modified(addDays(latest, 1)) : null }]
+    .concat(days.map((day) => ({ loc: SITE + archivePath(day.date), lastmod: modified(addDays(day.date, 1)) })));
   return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" +
     urls.map((url) => "<url><loc>" + url.loc + "</loc>" + (url.lastmod ? "<lastmod>" + url.lastmod + "</lastmod>" : "") + "</url>").join("\n") +
     "\n</urlset>\n";

@@ -540,3 +540,14 @@ body[data-print-mode="questions"] .answer-key,body[data-print-mode="questions"] 
 .archive-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0;padding:12px 0;border-top:1px solid #fff3;border-bottom:1px solid #fff3}
 .archive-list{padding-left:1.2rem}
 .archive-list li{margin:.3rem 0}
+
+/* Quiz introductions and hub-and-spoke navigation */
+.quiz-intro{font-size:1.02rem;font-weight:600;color:#fff}
+.related-quizzes ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.5rem;list-style:none;padding:0}
+.related-quizzes li a{display:block;padding:.7rem .85rem;border:1px solid #fff3;border-radius:12px;text-decoration:none}
+.related-quizzes li a:hover,.related-quizzes li a:focus-visible{text-decoration:underline}
+.cluster-nav{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1rem 0}
+.desktop-nav a{display:inline-flex;align-items:center;min-height:42px;padding:8px 13px;border-radius:12px;color:#d1c5e6;font-size:14px;font-weight:750;text-decoration:none}
+.desktop-nav a:hover,.desktop-nav a:focus-visible{background:rgb(255 255 255 / 6%);color:var(--white)}
+.topnav{flex-wrap:wrap}
+@media print{.related-quizzes{display:none}}
