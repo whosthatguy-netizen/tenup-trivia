@@ -35,5 +35,19 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/archive",
+      "destination": "/api/archive?view=hub"
+    },
+    {
+      "source": "/archive/:date",
+      "destination": "/api/archive?date=:date"
+    },
+    {
+      "source": "/archive-sitemap.xml",
+      "destination": "/api/archive?view=sitemap"
+    }
   ]
 }
