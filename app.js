@@ -75,6 +75,13 @@ const BONUS_QUIZZES = [
   { name: "Soccer", category: "sports", href: "/soccer-trivia-quiz" },
   { name: "Cats", category: "science", href: "/cat-trivia-quiz" },
   { name: "Ancient Egypt", category: "history", href: "/ancient-egypt-trivia-quiz" },
+  { name: "Valentine's Day trivia quiz", category: "pop", href: "/valentines-day-trivia-quiz" },
+  { name: "St. Patrick's Day trivia quiz", category: "history", href: "/st-patricks-day-trivia-quiz" },
+  { name: "March Madness trivia quiz", category: "sports", href: "/march-madness-trivia-quiz" },
+  { name: "Easter trivia quiz", category: "history", href: "/easter-trivia-quiz" },
+  { name: "Trivia for adults", category: "general", href: "/trivia-for-adults" },
+  { name: "Trivia for seniors", category: "general", href: "/trivia-for-seniors" },
+  { name: "Trivia for teens", category: "pop", href: "/trivia-for-teens" },
 ];
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((category) => [category.id, category]));
 const QUESTION_BY_ID = new Map();

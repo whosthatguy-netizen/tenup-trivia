@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const { balancedOptionOrders, balancedTargets, hasLongRun } = require("../api/_lib/option-order");
 
 const root = path.join(__dirname, "..");
+const expectedLengths = require('./fixtures/quiz-lengths.json');
 const LETTERS = ["A", "B", "C", "D"];
 
 function counts(values) {
@@ -34,9 +35,9 @@ function libraryQuizzes() {
 
 test("every bonus quiz in the repo stores a balanced correct-answer spread", () => {
   const quizzes = libraryQuizzes();
-  assert.equal(quizzes.length, 61);
+  assert.equal(quizzes.length, 68);
   for (const quiz of quizzes) {
-    assert.equal(quiz.questions.length, 10, quiz.file);
+    assert.equal(quiz.questions.length, expectedLengths[quiz.file] || 10, quiz.file);
     const positions = quiz.questions.map((question) => {
       assert.equal(question.choices.length, 4, quiz.file);
       const position = question.choices.indexOf(question.correct);
@@ -76,7 +77,7 @@ function renderLibrary(file) {
 test("bonus quizzes render the correct answer in a balanced spread", () => {
   for (const quiz of libraryQuizzes()) {
     const positions = renderLibrary(quiz.file);
-    assert.equal(positions.length, 10, quiz.file);
+    assert.equal(positions.length, expectedLengths[quiz.file] || 10, quiz.file);
     assert.ok(positions.every((position) => position >= 0), quiz.file);
     assertBalanced(positions, quiz.file + " rendered");
     assert.deepEqual(renderLibrary(quiz.file), positions, quiz.file + " rendered order must be deterministic");

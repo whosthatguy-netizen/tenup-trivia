@@ -224,6 +224,17 @@
    "/ocean-trivia-quiz"
   ]
  },
+ "/easter-trivia-quiz": {
+  "group": "seasonal",
+  "cluster": "cluster-seasonal",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/holiday-trivia-quiz",
+   "/march-madness-trivia-quiz",
+   "/st-patricks-day-trivia-quiz",
+   "/valentines-day-trivia-quiz"
+  ]
+ },
  "/easy-trivia-questions": {
   "group": "general",
   "cluster": "cluster-general",
@@ -234,6 +245,7 @@
    "/general-knowledge-trivia",
    "/hard-trivia-questions",
    "/kids-trivia-questions",
+   "/printable-trivia",
    "/pub-trivia-questions",
    "/trivia-night",
    "/wildcard-trivia"
@@ -253,6 +265,7 @@
    "/hard-trivia-questions",
    "/holiday-trivia-quiz",
    "/kids-trivia-questions",
+   "/printable-trivia",
    "/pub-trivia-questions",
    "/trivia-night"
   ]
@@ -316,6 +329,7 @@
    "/general-knowledge-quiz",
    "/hard-trivia-questions",
    "/kids-trivia-questions",
+   "/printable-trivia",
    "/pub-trivia-questions",
    "/trivia-night",
    "/wildcard-trivia"
@@ -370,6 +384,7 @@
    "/general-knowledge-quiz",
    "/general-knowledge-trivia",
    "/kids-trivia-questions",
+   "/printable-trivia",
    "/pub-trivia-questions",
    "/trivia-night",
    "/wildcard-trivia"
@@ -394,10 +409,14 @@
   "hub": "/holiday-trivia-quiz",
   "related": [
    "/christmas-trivia-quiz",
+   "/easter-trivia-quiz",
    "/family-trivia-questions",
    "/food-trivia",
    "/food-trivia-quiz",
-   "/halloween-trivia-quiz"
+   "/halloween-trivia-quiz",
+   "/march-madness-trivia-quiz",
+   "/st-patricks-day-trivia-quiz",
+   "/valentines-day-trivia-quiz"
   ]
  },
  "/human-body-quiz": {
@@ -459,7 +478,11 @@
    "/general-knowledge-quiz",
    "/general-knowledge-trivia",
    "/hard-trivia-questions",
+   "/printable-trivia",
    "/pub-trivia-questions",
+   "/trivia-for-adults",
+   "/trivia-for-seniors",
+   "/trivia-for-teens",
    "/trivia-night",
    "/wildcard-trivia"
   ]
@@ -473,6 +496,17 @@
    "/bible-trivia-quiz",
    "/greek-mythology-quiz",
    "/shakespeare-trivia-quiz"
+  ]
+ },
+ "/march-madness-trivia-quiz": {
+  "group": "seasonal",
+  "cluster": "cluster-seasonal",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/easter-trivia-quiz",
+   "/holiday-trivia-quiz",
+   "/st-patricks-day-trivia-quiz",
+   "/valentines-day-trivia-quiz"
   ]
  },
  "/math-trivia-quiz": {
@@ -583,6 +617,23 @@
    "/tv-trivia-quiz"
   ]
  },
+ "/printable-trivia": {
+  "group": "audience",
+  "cluster": "cluster-audience",
+  "hub": "/trivia-for-adults",
+  "related": [
+   "/easy-trivia-questions",
+   "/family-trivia-questions",
+   "/general-knowledge-trivia",
+   "/hard-trivia-questions",
+   "/kids-trivia-questions",
+   "/pub-trivia-questions",
+   "/trivia-for-adults",
+   "/trivia-for-seniors",
+   "/trivia-for-teens",
+   "/trivia-night"
+  ]
+ },
  "/pub-trivia-questions": {
   "group": "groups",
   "cluster": "cluster-general",
@@ -593,6 +644,7 @@
    "/general-knowledge-trivia",
    "/hard-trivia-questions",
    "/kids-trivia-questions",
+   "/printable-trivia",
    "/trivia-night"
   ]
  },
@@ -675,6 +727,53 @@
    "/soccer-trivia-quiz"
   ]
  },
+ "/st-patricks-day-trivia-quiz": {
+  "group": "seasonal",
+  "cluster": "cluster-seasonal",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/easter-trivia-quiz",
+   "/holiday-trivia-quiz",
+   "/march-madness-trivia-quiz",
+   "/valentines-day-trivia-quiz"
+  ]
+ },
+ "/trivia-for-adults": {
+  "group": "audience",
+  "cluster": "cluster-audience",
+  "hub": "/trivia-for-adults",
+  "related": [
+   "/kids-trivia-questions",
+   "/printable-trivia",
+   "/trivia-for-seniors",
+   "/trivia-for-teens",
+   "/trivia-night"
+  ]
+ },
+ "/trivia-for-seniors": {
+  "group": "audience",
+  "cluster": "cluster-audience",
+  "hub": "/trivia-for-adults",
+  "related": [
+   "/kids-trivia-questions",
+   "/printable-trivia",
+   "/trivia-for-adults",
+   "/trivia-for-teens",
+   "/trivia-night"
+  ]
+ },
+ "/trivia-for-teens": {
+  "group": "audience",
+  "cluster": "cluster-audience",
+  "hub": "/trivia-for-adults",
+  "related": [
+   "/kids-trivia-questions",
+   "/printable-trivia",
+   "/trivia-for-adults",
+   "/trivia-for-seniors",
+   "/trivia-night"
+  ]
+ },
  "/trivia-night": {
   "group": "groups",
   "cluster": "cluster-general",
@@ -685,7 +784,11 @@
    "/general-knowledge-trivia",
    "/hard-trivia-questions",
    "/kids-trivia-questions",
-   "/pub-trivia-questions"
+   "/printable-trivia",
+   "/pub-trivia-questions",
+   "/trivia-for-adults",
+   "/trivia-for-seniors",
+   "/trivia-for-teens"
   ]
  },
  "/tv-trivia-quiz": {
@@ -753,6 +856,17 @@
    "/world-capitals-quiz",
    "/world-flags-quiz",
    "/world-landmarks-quiz"
+  ]
+ },
+ "/valentines-day-trivia-quiz": {
+  "group": "seasonal",
+  "cluster": "cluster-seasonal",
+  "hub": "/holiday-trivia-quiz",
+  "related": [
+   "/easter-trivia-quiz",
+   "/holiday-trivia-quiz",
+   "/march-madness-trivia-quiz",
+   "/st-patricks-day-trivia-quiz"
   ]
  },
  "/volcano-trivia-quiz": {
