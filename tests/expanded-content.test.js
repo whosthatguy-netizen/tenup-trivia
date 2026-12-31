@@ -88,7 +88,24 @@ test('expanded, seasonal and audience quizzes have the requested number of sourc
     'valentines-day-trivia-quiz.html': 25, 'st-patricks-day-trivia-quiz.html': 25,
     'march-madness-trivia-quiz.html': 25, 'easter-trivia-quiz.html': 25,
     'trivia-for-adults.html': 25, 'trivia-for-seniors.html': 25, 'trivia-for-teens.html': 25,
-    'kids-trivia-questions.html': 35
+    'kids-trivia-questions.html': 35,
+    'american-history-quiz.html': 50,
+    'greek-mythology-quiz.html': 50,
+    'inventions-trivia-quiz.html': 50,
+    'human-body-quiz.html': 50,
+    'pop-culture-trivia.html': 50,
+    'art-history-quiz.html': 50,
+    'sports-trivia.html': 50,
+    'ancient-history-quiz.html': 50,
+    'us-national-parks-quiz.html': 50,
+    'holiday-trivia-quiz.html': 50,
+    'literature-trivia-quiz.html': 50,
+    'solar-system-quiz.html': 50,
+    'world-capitals-quiz.html': 50,
+    'general-knowledge-trivia.html': 50,
+    'music-trivia.html': 50,
+    'wildcard-trivia.html': 50,
+    'world-landmarks-quiz.html': 50
   };
   const all = collect();
   for (const [file, minimum] of Object.entries(lengths)) {
@@ -103,7 +120,7 @@ test('expanded, seasonal and audience quizzes have the requested number of sourc
     quiz.hasPart.forEach((q, i) => assert.equal(normalize(q.text), qs[i].key, file + ' schema question ' + (i + 1)));
   }
   const added = corpus().filter(q => q.added);
-  assert.equal(added.length, 351, 'all new questions are extracted');
+  assert.equal(added.length, 1031, 'all new questions are extracted');
   for (const q of added) {
     assert.match(q.source || '', /^https:\/\/en\.wikipedia\.org\/wiki\/.+/, q.file + ': ' + q.q);
     assert.ok(q.explanation.length >= 30, q.file + ' explanation: ' + q.q);
