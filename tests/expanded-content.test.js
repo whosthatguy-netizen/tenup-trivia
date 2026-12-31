@@ -66,8 +66,8 @@ function collect() {
 function printablePacks() {
   return [...read('printable-trivia.html').matchAll(/<div class="printable-pack" id="pack-([^"]+)" data-printable-pack="[^"]+">([\s\S]*?)<\/details><\/section><\/div>/g)]
     .map(m => {
-      const qs = [...m[2].matchAll(/<li data-print-question><span class="print-question">([\s\S]*?)<\/span><ol[^>]*>([\s\S]*?)<\/ol>/g)]
-        .map(q => ({ q: decode(q[1]), choices: [...q[2].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(c => decode(c[1])) }));
+      const qs = [...m[2].matchAll(/<li data-print-question(?: data-source-page="([^"]+)")?><span class="print-question">([\s\S]*?)<\/span><ol[^>]*>([\s\S]*?)<\/ol>/g)]
+        .map(q => ({ sourcePage: q[1] || null, q: decode(q[2]), choices: [...q[3].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(c => decode(c[1])) }));
       const as = [...m[2].matchAll(/<li><strong>([A-D])\. ([\s\S]*?)<\/strong> — ([\s\S]*?) <a href="(https:[^"]+)"[^>]*>Source<\/a><\/li>/g)]
         .map(a => ({ letter: a[1], answer: decode(a[2]), explanation: decode(a[3]), source: decode(a[4]) }));
       return { id: m[1], qs, as };
@@ -75,7 +75,8 @@ function printablePacks() {
 }
 function corpus() {
   const all = collect();
-  for (const p of printablePacks()) p.qs.forEach((q, i) => all.push(item('printable-trivia.html', q.q, p.as[i]?.answer, {
+  // Packs built from existing verified quiz questions are checked against their source page instead.
+  for (const p of printablePacks()) p.qs.forEach((q, i) => q.sourcePage || all.push(item('printable-trivia.html', q.q, p.as[i]?.answer, {
     added: true, explanation: p.as[i]?.explanation || '', source: p.as[i]?.source
   })));
   for (const a of JSON.parse(read('tests/fixtures/archived-daily-questions.json'))) all.push(item(a.file, a.q, a.a));
@@ -142,10 +143,11 @@ test('new questions do not duplicate questions within a page, across quizzes or 
   assert.deepEqual(found, []);
 });
 
-test('printable trivia collection has three separate printable packs and matching answer keys', () => {
+test('printable trivia collection has seven separate printable packs and matching answer keys', () => {
   const html = read('printable-trivia.html');
   const packs = printablePacks();
-  assert.equal(packs.length, 3);
+  assert.equal(packs.length, 7);
+  assert.deepEqual(packs.map(p => p.id).sort(), ['80s', 'everyday', 'general', 'kids', 'movies', 'nature', 'world']);
   for (const p of packs) {
     assert.equal(p.qs.length, 10, p.id);
     assert.equal(p.as.length, 10, p.id);
@@ -162,6 +164,26 @@ test('printable trivia collection has three separate printable packs and matchin
   assert.match(html, /<script src="\/printable-trivia\.js\?v=[0-9a-f]+" defer><\/script>/);
 });
 
+test('reused printable questions exactly match a sourced question on the linked quiz page', () => {
+  const html = read('printable-trivia.html');
+  let reused = 0;
+  for (const p of printablePacks()) p.qs.forEach((q, i) => {
+    if (!q.sourcePage) return;
+    reused++;
+    const page = read(q.sourcePage.slice(1) + '.html');
+    const match = [...page.matchAll(/<section class="library-question"[^>]*data-correct="(\d)"[^>]*>([\s\S]*?)<\/section>/g)].find(m =>
+      decode(m[2].match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1]).replace(/^\d+\.\s*/, '') === q.q);
+    assert.ok(match, q.q + ' not found on ' + q.sourcePage);
+    const buttons = [...match[2].matchAll(/<button[^>]*data-choice="(\d)"[^>]*>([\s\S]*?)<\/button>/g)];
+    const choices = buttons.map(c => decode(c[2]));
+    assert.equal(decode(buttons.find(c => c[1] === match[1])[2]), p.as[i].answer, q.q);
+    assert.deepEqual([...q.choices].sort(), [...choices].sort(), q.q);
+    assert.ok(match[2].includes('href="' + p.as[i].source + '"'), q.q + ' source mismatch');
+    assert.ok(html.includes('href="' + q.sourcePage + '"'), q.sourcePage + ' not linked from printable page');
+  });
+  assert.equal(reused, 40);
+});
+
 test('new and expanded quiz pages are indexed by the library and receive inbound links', () => {
   const files = Object.keys(JSON.parse(read('tests/fixtures/quiz-lengths.json'))).concat('printable-trivia.html');
   const sitemap = read('pages-sitemap.xml');
@@ -173,4 +195,32 @@ test('new and expanded quiz pages are indexed by the library and receive inbound
     const inbound = pages.filter(f => f !== file && read(f).includes(href));
     assert.ok(inbound.length >= 3, route + ' inbound links: ' + inbound.join(', '));
   }
+});
+
+test('question of the day reuses 31 sourced quiz questions and is indexed and linked', () => {
+  const html = read('question-of-the-day.html');
+  assert.match(html, /<meta name="robots" content="index, follow/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.tenuptrivia\.com\/question-of-the-day">/);
+  assert.match(html, /<script src="\/question-of-the-day\.js\?v=[0-9a-f]{10}" defer><\/script>/);
+  const days = [...html.matchAll(/<article class="qotd-day" id="day-(\d+)" data-qotd-day="\1" data-source-page="([^"]+)"><h3>Day \1: ([\s\S]*?)<\/h3><ol[^>]*>([\s\S]*?)<\/ol><details><summary>Show the answer<\/summary><p><strong>([A-D])\. ([\s\S]*?)<\/strong> — ([\s\S]*?)<\/p><p><a href="(https:\/\/en\.wikipedia\.org\/wiki\/[^"]+)"/g)];
+  assert.deepEqual(days.map(d => Number(d[1])), Array.from({ length: 31 }, (_, i) => i + 1));
+  assert.equal(new Set(days.map(d => d[2])).size, 31, 'each day comes from a different quiz');
+  for (const d of days) {
+    const q = decode(d[3]);
+    const choices = [...d[4].matchAll(/<li>([\s\S]*?)<\/li>/g)].map(c => decode(c[1]));
+    assert.equal(choices['ABCD'.indexOf(d[5])], decode(d[6]), q);
+    assert.ok(decode(d[7]).split(/(?<=[.!?])\s+/).length >= 2, q + ' explanation');
+    const page = read(d[2].slice(1) + '.html');
+    const match = [...page.matchAll(/<section class="library-question"[^>]*data-correct="(\d)"[^>]*>([\s\S]*?)<\/section>/g)].find(m =>
+      decode(m[2].match(/<h2[^>]*>([\s\S]*?)<\/h2>/)[1]).replace(/^\d+\.\s*/, '') === q);
+    assert.ok(match, q + ' not found on ' + d[2]);
+    const buttons = [...match[2].matchAll(/<button[^>]*data-choice="(\d)"[^>]*>([\s\S]*?)<\/button>/g)];
+    assert.equal(decode(buttons.find(c => c[1] === match[1])[2]), decode(d[6]), q);
+    assert.ok(match[2].includes('href="' + d[8] + '"'), q + ' source mismatch');
+    assert.ok(html.includes('href="' + d[2] + '"'), d[2] + ' not linked');
+  }
+  assert.ok(read('pages-sitemap.xml').includes('<loc>https://www.tenuptrivia.com/question-of-the-day</loc>'));
+  const inbound = pages.filter(f => f !== 'question-of-the-day.html' && read(f).includes('href="/question-of-the-day"'));
+  assert.ok(inbound.length >= 3, 'inbound links: ' + inbound.join(', '));
+  assert.ok(read('trivia.html').includes('href="/question-of-the-day"'));
 });
