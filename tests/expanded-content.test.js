@@ -121,7 +121,7 @@ test('expanded, seasonal and audience quizzes have the requested number of sourc
     quiz.hasPart.forEach((q, i) => assert.equal(normalize(q.text), qs[i].key, file + ' schema question ' + (i + 1)));
   }
   const added = corpus().filter(q => q.added);
-  assert.equal(added.length, 1031, 'all new questions are extracted');
+  assert.equal(added.length, 1070, 'all new questions are extracted');
   for (const q of added) {
     assert.match(q.source || '', /^https:\/\/en\.wikipedia\.org\/wiki\/.+/, q.file + ': ' + q.q);
     assert.ok(q.explanation.length >= 30, q.file + ' explanation: ' + q.q);
