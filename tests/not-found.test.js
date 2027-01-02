@@ -21,7 +21,7 @@ test('custom 404 page is noindex, has no AdSense, and links back into the site',
     const target = r.slice(1);
     assert.ok(fs.existsSync(path.join(root, target)) || fs.existsSync(path.join(root, target + '.html')), '404 broken link ' + r);
   }
-  assert.doesNotMatch(read('sitemap.xml'), /tenuptrivia\.com\/404/);
+  assert.doesNotMatch(read('pages-sitemap.xml'), /tenuptrivia\.com\/404/);
 });
 
 test('every bonus quiz and hub explanation is a learning paragraph of at least two sentences', () => {

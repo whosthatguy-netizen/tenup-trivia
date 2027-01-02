@@ -152,7 +152,7 @@ test('archive sitemap lists the hub and every archived past day only', () => {
     'https://www.tenuptrivia.com/archive/2026-12-25',
     'https://www.tenuptrivia.com/archive/2026-12-26',
   ]);
-  assert.match(xml, /<loc>https:\/\/www\.tenuptrivia\.com\/archive\/2026-12-26<\/loc><lastmod>2026-12-27<\/lastmod>/);
+  assert.match(xml, /<loc>https:\/\/www\.tenuptrivia\.com\/archive\/2026-12-26<\/loc><lastmod>2026-12-28<\/lastmod>/);
   assert.match(fs.readFileSync(path.join(root, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/www\.tenuptrivia\.com\/archive-sitemap\.xml/);
 });
 

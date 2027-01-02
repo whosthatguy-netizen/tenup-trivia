@@ -21,5 +21,5 @@ test('trivia study guide is substantial, linked site-wide and listed in the site
   for (const file of fs.readdirSync(root).filter((f) => f.endsWith('.html') && f !== 'trivia-study-guide.html')) {
     assert.ok(read(file).includes('href="/trivia-study-guide"'), file + ' missing study guide link');
   }
-  assert.match(read('sitemap.xml'), /<loc>https:\/\/www\.tenuptrivia\.com\/trivia-study-guide<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.match(read('pages-sitemap.xml'), /<loc>https:\/\/www\.tenuptrivia\.com\/trivia-study-guide<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
 });

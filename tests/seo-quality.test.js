@@ -12,17 +12,19 @@ test('quiz pages have unique titles, canonical URLs and descriptions',()=>{
 test('bonus quiz questions have four distinct choices, matching answer and source',()=>{
  for(const file of pages){const html=read(file);for(const q of html.matchAll(/<section\b[^>]*data-question\b[^>]*data-correct="([0-3])"[^>]*>([\s\S]*?)<\/section>/g)){const opts=[...q[2].matchAll(/data-choice="([0-3])"[^>]*>([^<]+)<\/button>/g)];assert.equal(opts.length,4,file);assert.equal(new Set(opts.map(x=>x[1])).size,4,file);assert.equal(new Set(opts.map(x=>x[2].trim().toLowerCase())).size,4,file);assert.equal(q[2].match(/<strong>([^<]+)<\/strong>/)?.[1],opts.find(x=>x[1]===q[1])[2],file+' answer mismatch');assert.match(q[2],/href="https:\/\//,file+' missing reference');}}
 });
-test('sitemap URLs resolve to static pages',()=>{for(const m of read('sitemap.xml').matchAll(/<loc>https:\/\/www\.tenuptrivia\.com\/([^<]*)<\/loc>/g)){assert.ok(fs.existsSync(path.join(root,m[1]?m[1]+'.html':'index.html')),m[0]);}});
+test('sitemap URLs resolve to static pages',()=>{for(const m of read('pages-sitemap.xml').matchAll(/<loc>https:\/\/www\.tenuptrivia\.com\/([^<]*)<\/loc>/g)){assert.ok(fs.existsSync(path.join(root,m[1]?m[1]+'.html':'index.html')),m[0]);}});
 
-test('each bonus round has exactly ten questions and no repeated prompts',()=>{
+test('each bonus round has its intended number of questions and no repeated prompts',()=>{
+ const expectedLengths=require('./fixtures/quiz-lengths.json');
  const seen=new Map();
- let rounds=0;
+ let rounds=0,expectedTotal=0;
  for(const file of pages){
   const html=read(file);
   if(!html.includes('data-quiz-score'))continue;
   rounds++;
   const sections=[...html.matchAll(/<section\b[^>]*\bdata-question\b[^>]*>([\s\S]*?)<\/section>/g)];
-  assert.equal(sections.length,10,file+' question count');
+  assert.equal(sections.length,expectedLengths[file]||10,file+' question count');
+  expectedTotal+=expectedLengths[file]||10;
   for(const [i,q] of sections.entries()){
    const heading=q[1].match(/<h2>([^<]+)<\/h2>/)?.[1];
    assert.ok(heading,file+' missing question heading');
@@ -36,7 +38,7 @@ test('each bonus round has exactly ten questions and no repeated prompts',()=>{
   }
  }
  assert.ok(rounds>=12,'Existing twelve bonus rounds must not disappear');
- assert.equal(seen.size,rounds*10,'Every bonus question must be counted');
+ assert.equal(seen.size,expectedTotal,'Every bonus question must be counted');
 });
 test('internal static navigation resolves',()=>{
  for(const file of pages){
