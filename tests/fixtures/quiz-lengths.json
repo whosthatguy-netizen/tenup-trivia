@@ -2,7 +2,7 @@
   "world-war-2-trivia-quiz.html": 50,
   "tv-trivia-quiz.html": 50,
   "space-trivia-quiz.html": 51,
-  "kids-trivia-questions.html": 35,
+  "kids-trivia-questions.html": 50,
   "valentines-day-trivia-quiz.html": 25,
   "st-patricks-day-trivia-quiz.html": 25,
   "march-madness-trivia-quiz.html": 25,
@@ -29,5 +29,8 @@
   "world-landmarks-quiz.html": 50,
   "cold-war-trivia-quiz.html": 15,
   "tv-game-show-trivia-quiz.html": 12,
-  "constellations-trivia-quiz.html": 12
+  "constellations-trivia-quiz.html": 12,
+  "ocean-trivia-quiz.html": 22,
+  "world-flags-quiz.html": 22,
+  "rivers-lakes-waterfalls-trivia-quiz.html": 12
 }

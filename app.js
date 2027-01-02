@@ -27,6 +27,7 @@ const BONUS_QUIZZES = [
   { name: "Holiday Traditions", category: "food", href: "/holiday-trivia-quiz" },
   { name: "Math & Logic", category: "science", href: "/math-trivia-quiz" },
   { name: "World Geography", category: "geography", href: "/geography-quiz" },
+  { name: "Rivers, lakes and waterfalls trivia quiz", category: "geography", href: "/rivers-lakes-waterfalls-trivia-quiz" },
   { name: "World Capitals", category: "geography", href: "/world-capitals-quiz" },
   { name: "World Flags", category: "geography", href: "/world-flags-quiz" },
   { name: "Famous Landmarks", category: "history", href: "/world-landmarks-quiz" },

@@ -35,7 +35,7 @@ function libraryQuizzes() {
 
 test("every bonus quiz in the repo stores a balanced correct-answer spread", () => {
   const quizzes = libraryQuizzes();
-  assert.equal(quizzes.length, 71);
+  assert.equal(quizzes.length, 72);
   for (const quiz of quizzes) {
     assert.equal(quiz.questions.length, expectedLengths[quiz.file] || 10, quiz.file);
     const positions = quiz.questions.map((question) => {

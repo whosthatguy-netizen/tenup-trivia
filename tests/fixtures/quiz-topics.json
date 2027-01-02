@@ -670,6 +670,17 @@
    "/trivia-night"
   ]
  },
+ "/rivers-lakes-waterfalls-trivia-quiz": {
+  "group": "geo",
+  "cluster": "cluster-geo",
+  "hub": "/geography-quiz",
+  "related": [
+   "/geography-quiz",
+   "/world-landmarks-quiz",
+   "/ocean-trivia-quiz",
+   "/us-national-parks-quiz"
+  ]
+ },
  "/science-quiz": {
   "group": "science",
   "cluster": "cluster-sci",
